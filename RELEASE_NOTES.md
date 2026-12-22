@@ -1,4 +1,4 @@
-# Game Explorer v0.9.0-beta.1 · Windows 測試版
+# Game Explorer v0.9.0-beta.2 · Windows 測試版
 
 用繁體中文整理 Steam 遊戲庫。想挑一款今晚就玩的遊戲，可以先選「90%+」好評率和「1,000+」評論數，再把滑鼠移到封面上看預告片。
 

@@ -1,8 +1,8 @@
-# Game Explorer · 0.9.0-beta.1
+# Game Explorer · 0.9.0-beta.2
 
 Windows 上的繁體中文 Steam 個人遊戲庫。依玩家好評率、評論數、標籤、語言與遊玩時間找遊戲，停留在封面上預覽影片或截圖。可自行建立收藏集、寫筆記和備份。
 
-**Windows x64 · 測試版**　[下載 GameExplorer.exe](https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.1/GameExplorer.exe) · [全部發布檔案與校驗碼](https://github.com/craig7351/steam-game-explorer/releases/tag/v0.9.0-beta.1)
+**Windows x64 · 測試版**　[下載 GameExplorer.exe](https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer.exe) · [全部發布檔案與校驗碼](https://github.com/craig7351/steam-game-explorer/releases/tag/v0.9.0-beta.2)
 
 已有 EXE 就可以直接開始，不需要下載原始碼。
 
@@ -12,7 +12,7 @@ Windows 上的繁體中文 Steam 個人遊戲庫。依玩家好評率、評論�
 
 [開啟操作影片（MP4）](docs/media/GameExplorer-Quickstart-zh-TW.mp4) · [繁體中文字幕（SRT）](docs/media/GameExplorer-Quickstart-zh-TW.srt) · [版本說明](RELEASE_NOTES.md)
 
-影片有繁中操作提示，沒有旁白。點選圖片後若未播放，可[下載 MP4](https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.1/GameExplorer-Quickstart-zh-TW.mp4) 在本機觀看。示範使用測試帳號的遊戲清單，帳號欄位使用示意值，已剪短同步等待時間。
+影片有繁中操作提示，沒有旁白。點選圖片後若未播放，可[下載 MP4](https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer-Quickstart-zh-TW.mp4) 在本機觀看。示範使用測試帳號的遊戲清單，帳號欄位使用示意值，已剪短同步等待時間。
 
 | 時間 | 操作 |
 | --- | --- |

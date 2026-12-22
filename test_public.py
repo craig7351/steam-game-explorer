@@ -18,7 +18,8 @@ import sync
 
 class FirstRunTests(unittest.TestCase):
     def setUp(self):
-        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # Windows may give TEMP an 8.3 alias. Compare canonical paths like onboarding.
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.install = self.home / "install"
         self.install.mkdir()
         for module, fields in [
