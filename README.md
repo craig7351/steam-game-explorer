@@ -2,7 +2,7 @@
 
 Windows 上的繁體中文 Steam 個人遊戲庫。依玩家好評率、評論數、標籤、語言與遊玩時間找遊戲，停留在封面上預覽影片或截圖。可自行建立收藏集、寫筆記和備份。
 
-**Windows x64 · 測試版**　[下載 GameExplorer.exe](https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer.exe) · [全部發布檔案與校驗碼](https://github.com/craig7351/steam-game-explorer/releases/tag/v0.9.0-beta.2)
+[產品介紹網站](https://craig7351.github.io/steam-game-explorer/) · **Windows x64 · 測試版**　[下載 GameExplorer.exe](https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer.exe) · [全部發布檔案與校驗碼](https://github.com/craig7351/steam-game-explorer/releases/tag/v0.9.0-beta.2)
 
 已有 EXE 就可以直接開始，不需要下載原始碼。
 

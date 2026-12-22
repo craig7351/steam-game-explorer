@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Game Explorer｜今晚玩哪款？你的 Steam 遊戲庫管理工具</title>
+    <meta
+      name="description"
+      content="用好評率、評論數和標籤篩選 Steam 遊戲，滑過封面就能看影片。繁體中文 Windows 桌面程式，遊戲庫保存在本機。"
+    />
+    <link
+      rel="canonical"
+      href="https://craig7351.github.io/steam-game-explorer/"
+    />
+    <link rel="icon" href="logo.svg" />
+    <meta name="theme-color" content="#0b0b14" />
+    <meta property="og:title" content="Game Explorer｜今晚玩哪款？" />
+    <meta
+      property="og:description"
+      content="在自己的 Steam 遊戲庫裡，找出下一款想玩的遊戲。"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://craig7351.github.io/steam-game-explorer/"
+    />
+    <meta
+      property="og:image"
+      content="https://craig7351.github.io/steam-game-explorer/media/preview.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body id="top">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      style="display: none"
+      aria-hidden="true"
+    >
+      <symbol id="dl" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="win" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M2 4l9-1.2V11H2zm10.5-1.4L22 1.3V11h-9.5zM2 12.5h9v8.6L2 20zm10.5 0H22v10.1l-9.5-1.3z"
+        />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z" />
+      </symbol>
+      <symbol id="up" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M6 5h13v13" />
+      </symbol>
+      <symbol id="filter" viewBox="0 0 24 24">
+        <path d="M3 6h3m5 0h10M3 18h3m5 0h10M3 12h10m5 0h3" />
+        <circle cx="8.5" cy="6" r="2.2" />
+        <circle cx="15.5" cy="12" r="2.2" />
+        <circle cx="8.5" cy="18" r="2.2" />
+      </symbol>
+      <symbol id="heart" viewBox="0 0 24 24">
+        <path d="M12 21 4 13C-3 6 6-1 12 6c6-7 15 0 8 7Z" />
+      </symbol>
+      <symbol id="zoom" viewBox="0 0 24 24">
+        <path d="M4 10V4h6m4 0h6v6M4 14v6h6m10-6v6h-6" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="m5 5 14 14M5 19 19 5" />
+      </symbol>
+    </svg>
+    <header>
+      <a class="brand" href="#top"
+        ><img src="logo.svg" width="34" height="34" alt="" />Game Explorer</a
+      >
+      <nav id="nav">
+        <a href="#features">功能特色</a><a href="#start">快速上手</a
+        ><a href="#faq">常見問題</a
+        ><a href="https://github.com/craig7351/steam-game-explorer"
+          >GitHub <svg aria-hidden="true"><use href="#up" /></svg
+        ></a>
+      </nav>
+      <a
+        class="pill"
+        href="https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer.exe"
+        ><svg aria-hidden="true"><use href="#dl" /></svg>免費下載</a
+      ><button
+        class="menu"
+        aria-label="開關導覽"
+        aria-expanded="false"
+        aria-controls="nav"
+      >
+        <span></span><span></span>
+      </button>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="sleeves" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="intro">
+          <div class="eyebrow"><b></b> STEAM 遊戲庫管理工具</div>
+          <h1>遊戲買了這麼多，<br /><em>今晚玩哪款？</em></h1>
+          <p>
+            用好評率、評論數和標籤縮小範圍，滑過封面就能看預告。<br />從自己的
+            Steam 遊戲庫，挑出下一款想玩的遊戲。
+          </p>
+          <div class="actions">
+            <a
+              class="primary"
+              href="https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer.exe"
+              ><svg aria-hidden="true"><use href="#win" /></svg>下載 Windows
+              版</a
+            ><button class="outline" data-time="0">
+              <svg aria-hidden="true"><use href="#play" /></svg>觀看 79 秒示範
+            </button>
+          </div>
+          <div class="meta">
+            Windows 10 / 11 x64 <span>·</span> 繁體中文 <span>·</span>
+            <a
+              href="https://github.com/craig7351/steam-game-explorer/releases/tag/v0.9.0-beta.2"
+              >v0.9.0-beta.2</a
+            >
+          </div>
+        </div>
+        <button class="screen" aria-label="放大檢視 Game Explorer 遊戲庫畫面">
+          <span
+            ><img
+              src="media/library.jpg"
+              fetchpriority="high"
+              width="1600"
+              height="900"
+              alt="Game Explorer 的遊戲庫，左側篩選、中間排列遊戲封面、右側預覽遊戲" /></span
+          ><b
+            ><svg aria-hidden="true"><use href="#zoom" /></svg
+          ></b>
+        </button>
+      </section>
+      <section id="features" class="block">
+        <div class="kicker">功能特色</div>
+        <h2>從幾百款遊戲，挑到今晚這一款</h2>
+        <div class="cards">
+          <article>
+            <svg aria-hidden="true"><use href="#filter" /></svg>
+            <h3>先看口碑，再挑類型</h3>
+            <p>
+              選好評率 90% 以上、至少 1,000
+              則評論，再用標籤選出想玩的類型。喜歡的條件可以存起來。
+            </p>
+            <button class="link" data-time="42">
+              <svg aria-hidden="true"><use href="#play" /></svg>看篩選操作
+            </button>
+          </article>
+          <article>
+            <svg aria-hidden="true"><use href="#play" /></svg>
+            <h3>忘了怎麼玩？滑過去看看</h3>
+            <p>
+              在封面停留半秒，右側就會靜音播放預告片。沒有影片時會輪播截圖，點一下就能固定預覽。
+            </p>
+            <button class="link" data-time="49">
+              <svg aria-hidden="true"><use href="#play" /></svg>看影片預覽
+            </button>
+          </article>
+          <article>
+            <svg aria-hidden="true"><use href="#heart" /></svg>
+            <h3>留下週末想玩的清單</h3>
+            <p>
+              按愛心收進最愛，或自訂「週末雙人」收藏集。替玩過的遊戲評分、寫筆記，記下上次玩到哪裡。
+            </p>
+            <button class="link" data-time="62">
+              <svg aria-hidden="true"><use href="#play" /></svg>看最愛操作
+            </button>
+          </article>
+        </div>
+      </section>
+      <section id="start" class="block setup">
+        <div>
+          <div class="kicker">快速上手</div>
+          <h2>第一次使用，<br />從自己的帳號開始</h2>
+          <button class="link" data-time="0">
+            <svg aria-hidden="true"><use href="#play" /></svg>跟著影片設定
+          </button>
+        </div>
+        <ol>
+          <li>
+            <h3>下載並開啟 GameExplorer.exe</h3>
+            <p>
+              Windows 10 或 11 x64 可直接執行。若缺少顯示元件，請安裝
+              <a href="https://developer.microsoft.com/microsoft-edge/webview2/"
+                >WebView2 Runtime</a
+              >。
+            </p>
+          </li>
+          <li>
+            <h3>連接 Steam 遊戲庫</h3>
+            <p>
+              在
+              <a href="https://store.steampowered.com/account/"
+                >Steam 帳戶資訊</a
+              >找到 17 位 Steam ID，搭配自己的
+              <a href="https://steamcommunity.com/dev/apikey"
+                >Steam Web API Key</a
+              >
+              驗證。只在桌面程式內填寫，無須提供密碼。
+            </p>
+          </li>
+          <li>
+            <h3>選好資料夾，開始同步</h3>
+            <p>
+              確認遊戲數量後就能開始。同步期間可先瀏覽，也能暫停後接續。日後買了新遊戲，按「同步」就能更新。
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section class="block faq" id="faq">
+        <div class="kicker">常見問題</div>
+        <h2>下載前，你可能想知道</h2>
+        <details>
+          <summary>資料和 API Key 存在哪裡？</summary>
+          <p>
+            遊戲庫、圖片、收藏和筆記保存在你的電腦。Steam ID 與金鑰以明文存在
+            <code>%LOCALAPPDATA%\\GameExplorerPublic\\.env</code
+            >。請勿分享這個檔案、個人資料夾或備份。同步和影片播放會連線至 Steam
+            的服務。
+          </p>
+        </details>
+        <details>
+          <summary>一定要安裝 AI 工具嗎？</summary>
+          <p>
+            不需要。AI
+            預設關閉，篩選、預覽和收藏都能獨立使用。開啟後可用已登入的
+            Claude、Codex 或 AGY CLI
+            產生繁中玩法摘要與機制分類。遊戲資料或查詢文字可能傳給所選供應商並消耗額度。
+          </p>
+        </details>
+        <details>
+          <summary>可以離線用嗎？會下載整套遊戲嗎？</summary>
+          <p>
+            程式只同步清單、商店資訊和圖片，不會安裝遊戲。已快取的資訊可離線瀏覽，更新資料及播放預告片需要網路。
+          </p>
+        </details>
+        <details>
+          <summary>為什麼遊戲數量和 Steam 不一樣？</summary>
+          <p>
+            同步依 Steam
+            回傳的個人清單為準，親友共享項目可能不在其中。目前尚未自動擷取親友快照。下架或有地區限制的遊戲也可能缺少圖片或評價。
+          </p>
+        </details>
+        <details>
+          <summary>下載的 EXE 是怎麼建置的？</summary>
+          <p>
+            這個測試版未簽署程式碼。EXE 由
+            <a
+              href="https://github.com/craig7351/steam-game-explorer/actions/workflows/windows.yml"
+              >GitHub Actions</a
+            >
+            在 Windows 建置並執行離線測試。下載後可用 PowerShell 執行
+            <code>Get-FileHash .\\GameExplorer.exe -Algorithm SHA256</code>，與
+            <a
+              href="https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/SHA256SUMS.txt"
+              >SHA-256 校驗碼</a
+            >
+            比對。
+          </p>
+        </details>
+      </section>
+      <section class="end">
+        <h2>下一款，可能早就在你的遊戲庫裡。</h2>
+        <a
+          class="primary"
+          href="https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer.exe"
+          ><svg aria-hidden="true"><use href="#win" /></svg>免費下載 Windows
+          版</a
+        ><a
+          href="https://github.com/craig7351/steam-game-explorer/releases/tag/v0.9.0-beta.2"
+          >版本說明與其他檔案 <svg aria-hidden="true"><use href="#up" /></svg
+        ></a>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="#top"
+        ><img src="logo.svg" width="28" height="28" alt="" />Game Explorer</a
+      ><small>非官方工具，與 Valve 無隸屬關係。遊戲素材歸各權利人所有。</small
+      ><a href="https://github.com/craig7351/steam-game-explorer/issues"
+        >回報問題 <svg aria-hidden="true"><use href="#up" /></svg
+      ></a>
+    </footer>
+    <dialog aria-label="遊戲庫示範">
+      <form method="dialog">
+        <button aria-label="關閉">
+          <svg aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </form>
+      <div id="stage"></div>
+    </dialog>
+  </body>
+</html>
