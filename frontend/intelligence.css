@@ -1,0 +1,150 @@
+.brain {
+  width: min(560px, 90vw);
+  padding: 26px;
+  max-height: 85vh;
+  overflow: auto;
+}
+.brain h2,
+.aiTabs,
+.aiModels,
+.actions,
+.insight > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brain h2 svg,
+.insight svg,
+.aiEntry svg {
+  color: #bfa6ff;
+}
+.aiTabs {
+  border-bottom: 1px solid var(--line);
+  margin: 12px 0 18px;
+  gap: 22px;
+}
+.aiTabs button {
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+.aiTabs .chosenTab {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.aiModels {
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.brain textarea,
+.brain select {
+  font: inherit;
+  min-width: 0;
+  color: inherit;
+  border: 1px solid #38394b;
+  background: var(--input);
+  padding: 10px;
+  border-radius: 8px;
+}
+.brain select {
+  flex: 1;
+  max-width: 100%;
+}
+.brain textarea {
+  width: 100%;
+  resize: vertical;
+}
+.brain p {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.brain progress {
+  width: 100%;
+  margin-top: 12px;
+}
+.brain [role="status"] {
+  color: #cfbaff;
+}
+.examples {
+  margin: 6px 0 18px;
+}
+.examples button {
+  padding: 3px 0;
+  white-space: normal;
+  color: #b8abc9;
+  font-size: 13px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.examples button:hover {
+  color: #e5d8ff;
+}
+.intent span {
+  background: #302c48;
+  border-radius: 6px;
+  padding: 4px 9px;
+  color: #d3c7ff;
+}
+.insight {
+  margin: 13px 0;
+  border-left: 2px solid #9574ed;
+  padding: 3px 0 3px 12px;
+}
+.insight > div:first-child {
+  font-size: 13px;
+  color: #cebfff;
+  font-weight: 600;
+}
+.insight small {
+  margin-left: auto;
+  font-weight: 400;
+}
+.insight p {
+  margin-top: 6px;
+}
+.insight .chips {
+  margin: 7px 0 0;
+}
+.insight .chips button {
+  background: #2d2745;
+  color: #cbbaff;
+}
+.aiEntry {
+  background: #322b4e;
+  padding: 4px 7px;
+  border-radius: 6px;
+  color: #d5c1ff;
+  font-size: 12px;
+  gap: 3px;
+}
+.aiEntry svg {
+  width: 15px;
+}
+.preview details {
+  padding: 0;
+  border-top: 0;
+}
+.preview summary {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 0 5px;
+}
+@media (max-width: 600px) {
+  .brain {
+    padding: 18px;
+  }
+  .aiTabs {
+    font-size: 12px;
+    gap: 12px;
+  }
+  .aiTabs svg {
+    display: none;
+  }
+  .search kbd {
+    display: none;
+  }
+  .search {
+    gap: 4px;
+    padding: 0 6px;
+  }
+}

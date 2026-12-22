@@ -1,0 +1,286 @@
+.mygame {
+  border: 1px solid #39344f;
+  border-radius: 10px;
+  background: #201f30;
+  margin: 16px 0;
+}
+.mygame > button {
+  width: 100%;
+  padding: 11px;
+  justify-content: flex-start;
+  color: #c6b7ff;
+  font-weight: 600;
+}
+.mygame small {
+  color: #b2aecb;
+  margin-left: auto;
+  font-weight: 400;
+}
+.mygame button span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffcc78;
+}
+.mygame button span svg {
+  width: 14px;
+}
+.mygame > div {
+  padding: 0 12px 10px;
+  color: #c4c1d0;
+  overflow-wrap: anywhere;
+}
+.mygame > div span {
+  font-size: 12px;
+  padding-right: 8px;
+  color: #b2a0f1;
+}
+.mygame p {
+  font-size: 13px;
+  max-height: 100px;
+  overflow: auto;
+}
+.organizer {
+  padding: 28px;
+  width: min(530px, 90vw);
+  max-height: 82vh;
+  overflow: auto;
+}
+.organizer h2 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+  padding-right: 28px;
+}
+.organizer h3,
+.organizer label {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  margin-top: 18px;
+}
+.organizer input,
+.organizer textarea,
+.organizer select {
+  background: #212431;
+  border: 1px solid #414458;
+  border-radius: 7px;
+  padding: 10px;
+  color: #e5e5f4;
+  font:
+    14px/1.45 "Segoe UI",
+    "Microsoft JhengHei",
+    sans-serif;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.organizer select,
+.organizer textarea {
+  margin-top: 7px;
+}
+.organizer textarea {
+  resize: vertical;
+}
+.organizer footer,
+.groupLine,
+.batchbar,
+.editTitle,
+.groupChoices,
+.editGrid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.organizer footer {
+  justify-content: flex-end;
+  margin-top: 20px;
+  gap: 22px;
+}
+.organizer .editTitle img {
+  width: 46px;
+  border-radius: 6px;
+}
+.editTitle small {
+  color: #baabff;
+}
+.editGrid label {
+  flex: 1;
+  min-width: 0;
+}
+.groupChoices {
+  flex-wrap: wrap;
+  margin: 10px 0;
+  gap: 6px;
+}
+.groupChoices button {
+  font-size: 13px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid #373a49;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #202431;
+}
+.groupChoices button.on {
+  background: #302849;
+  border-color: #8568e7;
+  color: #d5c7ff;
+}
+.groupChoices svg,
+.groupLine svg {
+  width: 16px;
+  height: 16px;
+}
+.groupLine {
+  border-top: 1px solid #333443;
+  color: #b8b8ca;
+}
+.groupLine > button {
+  padding: 12px 4px;
+}
+.groupLine > button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  font-weight: 600;
+  color: #eeeefa;
+}
+.groupLine span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.groupLine small {
+  margin-left: auto;
+}
+.groupLine > button:first-child svg,
+.starter svg {
+  color: #b59cff;
+}
+.starter {
+  text-align: center;
+  padding: 25px 24px 10px;
+}
+.starter svg {
+  width: 34px;
+  height: 34px;
+}
+.starter h3 {
+  margin: 8px 0;
+}
+.starter p,
+.organizer [role="alert"] {
+  font-size: 13px;
+}
+.organizer [role="alert"] {
+  color: #ff9eac;
+  margin-top: 10px;
+}
+.batchbar {
+  background: #29243d;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.batchbar b {
+  margin-right: auto;
+  color: #c9bbff;
+}
+.batchbar .primary {
+  padding: 6px 10px;
+}
+.pickMark,
+.statusBadge {
+  position: absolute;
+  z-index: 1;
+  background: #100f1ede;
+  left: 7px;
+  padding: 4px 8px;
+  bottom: 7px;
+  font-size: 12px;
+  border-radius: 6px;
+  color: #e1d8ff;
+}
+.pickMark {
+  top: 7px;
+  bottom: auto;
+  display: flex;
+  padding: 5px;
+}
+.pickMark.checked {
+  background: #8969fe;
+  color: white;
+}
+.poster:has(.checked) {
+  outline: 2px solid #b29dff;
+  outline-offset: 2px;
+}
+article:has(.pickMark) .heart {
+  display: none;
+}
+.notice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #782f48;
+  color: white;
+  padding: 12px;
+  border-radius: 10px;
+  z-index: 10;
+}
+.toolbar h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toolbar .tools {
+  gap: 8px;
+}
+@media (max-width: 1050px) {
+  header nav {
+    gap: 12px;
+  }
+  header .search {
+    min-width: 110px;
+  }
+}
+@media (max-width: 780px) {
+  header .brand {
+    font-size: 15px;
+  }
+  header nav {
+    gap: 8px;
+  }
+  header .brand svg {
+    width: 20px;
+  }
+}
+@media (max-width: 520px) {
+  header .brand span {
+    display: none;
+  }
+  header nav {
+    font-size: 12px;
+  }
+  .organizer {
+    padding: 20px;
+  }
+  .editGrid {
+    flex-wrap: wrap;
+  }
+  .editGrid label {
+    min-width: 108px;
+  }
+  .toolbar .tools {
+    gap: 3px;
+  }
+  .toolbar h1 {
+    max-width: 19vw;
+  }
+  .batchbar {
+    gap: 5px;
+  }
+}

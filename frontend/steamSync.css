@@ -1,0 +1,88 @@
+header nav .steamSync {
+  color: #c4b5fd;
+}
+.syncReport {
+  position: fixed;
+  z-index: 90;
+  right: 22px;
+  top: 82px;
+  max-width: calc(100vw - 32px);
+  width: 355px;
+  padding: 18px;
+  background: #1d1f2a;
+  border: 1px solid #414454;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px #0007;
+  color: #eceef8;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  white-space: normal;
+}
+.syncReport > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.syncReport > div button {
+  margin-left: auto;
+  height: 26px;
+}
+.syncReport p {
+  margin: 8px 0;
+}
+.syncReport small,
+.syncReport ul {
+  color: #b6bbcc;
+}
+.syncReport ul {
+  max-height: 185px;
+  overflow: auto;
+  padding-left: 20px;
+}
+.syncOk {
+  color: #53dfb0;
+}
+.syncWarn {
+  color: #ffbe76;
+}
+.syncSpin {
+  animation: steamRotate 1.5s linear infinite;
+}
+@keyframes steamRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 1120px) {
+  header nav .steamSync span {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  header nav .steamSync svg {
+    display: block;
+    width: 16px;
+  }
+  .syncReport {
+    top: 111px;
+    right: 16px;
+  }
+  header nav .syncReport svg {
+    display: block;
+  }
+}
+
+.syncReport progress {
+  width: 100%;
+  margin-top: 12px;
+}
+.syncReport .pauseDownload {
+  color: #cdbbff;
+  height: 30px;
+  margin: 5px 0;
+}
+.syncReport {
+  max-height: 75vh;
+  overflow: auto;
+}

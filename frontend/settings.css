@@ -1,0 +1,98 @@
+header nav .prefsButton svg {
+  display: block;
+  width: 18px;
+}
+.settings {
+  width: min(460px, 91vw);
+  max-height: 86vh;
+  padding: 24px;
+  overflow: auto;
+  display: block;
+}
+.settings h2,
+.settings h3,
+.settings label,
+.settings footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.settings h3 {
+  color: #c4b5fd;
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+  margin: 16px 0 6px;
+  padding-top: 16px;
+}
+.settings label {
+  justify-content: space-between;
+  min-height: 40px;
+  font-size: 14px;
+}
+.settings input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #9174ed;
+  padding: 0;
+}
+.settings input[type="range"] {
+  width: 42%;
+  height: 18px;
+  padding: 0;
+  margin-left: auto;
+  accent-color: #b399ff;
+}
+.settings output {
+  min-width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.settings select {
+  max-width: 68%;
+  background: #242533;
+  color: inherit;
+  border: 1px solid #393b50;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font: inherit;
+}
+.settings small {
+  display: block;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+.settings footer {
+  margin-top: 20px;
+  justify-content: space-between;
+}
+.settings footer button:first-child {
+  color: #b9bbca;
+  font-size: 13px;
+}
+@media (max-width: 780px) {
+  header nav .prefsButton svg {
+    width: 16px;
+  }
+}
+@media (max-width: 410px) {
+  header .brand {
+    font-size: 0;
+  }
+  header .brand svg {
+    margin: 0;
+  }
+}
+
+.settings form {
+  display: block;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+.settings form h3:first-child {
+  margin-top: 0;
+}
+.settings[aria-busy="true"] + .dismiss {
+  opacity: 0.4;
+  cursor: wait;
+}

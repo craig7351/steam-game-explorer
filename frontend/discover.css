@@ -1,0 +1,234 @@
+.hero .audioBar {
+  pointer-events: auto;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  padding: 12px 12px 5px;
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(transparent, #05060bd9 45%, #05060bf2);
+  flex-wrap: wrap;
+  gap: 0 9px;
+}
+.hero .audioBar button {
+  position: static;
+  background: none;
+  border-radius: 0;
+  width: auto;
+  height: 30px;
+  white-space: nowrap;
+}
+.hero .audioBar input {
+  width: 75px;
+  cursor: pointer;
+  accent-color: #bfacff;
+}
+.hero .audioBar .trailerTime {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hero .audioBar .timeline {
+  width: 100%;
+  flex: 0 0 100%;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  background:
+    linear-gradient(#beacff, #beacff) left center no-repeat,
+    linear-gradient(#ffffff52, #ffffff52) left center no-repeat;
+  touch-action: none;
+}
+.hero .timeline::-webkit-slider-thumb {
+  appearance: none;
+  background: #f8f6ff;
+  height: 11px;
+  width: 11px;
+  border-radius: 50%;
+  box-shadow: 0 0 4px #0008;
+}
+.hero .timeline:is(:hover, :focus-visible)::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.hero .timeline:disabled {
+  opacity: 0.4;
+  cursor: wait;
+}
+header nav .recommend {
+  color: #c4b5fd;
+}
+.facetRow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.facetRow button,
+.nearToggle {
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: #262936;
+  color: #c1c4d4;
+  border: 1px solid transparent;
+}
+.facetRow button[aria-pressed="true"] {
+  background: #3e325e;
+  border-color: #a288f0;
+  color: #ede4ff;
+}
+.facetRow button[data-mode="without"] {
+  background: #4c2531;
+  border-color: #bd667d;
+}
+.facetRow button[data-mode="any"] {
+  background: #1c403a;
+  border-color: #4fbc9e;
+}
+.advanced details {
+  padding: 10px 0;
+  border: none;
+}
+.advanced details summary {
+  font-size: 13px;
+  color: #cabaef;
+}
+.advanced label,
+.advanced b {
+  font-size: 13px;
+  display: block;
+  margin-top: 9px;
+}
+.advanced label select {
+  margin-top: 8px;
+}
+.preview .duration {
+  font-size: 12px;
+  padding-top: 12px;
+}
+.preview .duration summary {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #bec0d5;
+}
+.duration summary strong {
+  margin-left: auto;
+  color: #e7e4fa;
+}
+.duration summary:after {
+  content: "＋";
+  color: #ae9be4;
+}
+.duration details[open] summary:after {
+  content: "−";
+}
+.duration a {
+  color: #bfa6ff;
+  display: block;
+  margin: 4px 0 10px;
+}
+.nearToggle {
+  width: 100%;
+  justify-content: space-between;
+  background: #2c2842;
+  color: #d6caff;
+  font-size: 13px;
+  margin: 6px 0 9px;
+  padding: 8px 10px;
+}
+.pickRow {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  white-space: normal;
+  border-top: 1px solid #30313f;
+  padding: 10px 0;
+}
+.pickRow:hover {
+  background: #252735;
+}
+.pickRow b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: #f0effa;
+}
+.pickRow small {
+  display: block;
+  line-height: 1.55;
+  font-size: 12px;
+  font-weight: 400;
+}
+.pickRow > span {
+  font-size: 13px;
+  color: #63dfbc;
+  text-align: right;
+}
+.pickRow img {
+  width: 42px;
+  height: 62px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.recs {
+  width: min(616px, 91vw);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 24px;
+}
+.recs fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.recs input[aria-label] {
+  width: 100%;
+  font: inherit;
+  background: #232532;
+  border: 1px solid #434455;
+  border-radius: 7px;
+  padding: 9px 12px;
+  color: white;
+}
+.recs label,
+.recs > small {
+  display: block;
+  font-size: 12px;
+  margin: 8px 0;
+  color: #b2b5c9;
+  white-space: normal;
+}
+.recs h3 {
+  margin: 14px 0 6px;
+}
+.recs button.primary {
+  padding: 10px 14px;
+}
+.recs [role="alert"] {
+  color: #ffd597;
+}
+@media (max-width: 1180px) {
+  header nav .recommend span {
+    display: none;
+  }
+  header nav {
+    gap: 14px;
+  }
+}
+@media (max-width: 780px) {
+  header nav .recommend svg {
+    display: block;
+    width: 16px;
+  }
+  .recs {
+    padding: 16px;
+  }
+}
