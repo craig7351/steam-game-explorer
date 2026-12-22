@@ -1,8 +1,13 @@
-# Game Explorer · Windows 正式版
+# Steam 親友遊戲庫同步
 
-用繁體中文整理 Steam 遊戲庫。想挑一款今晚就玩的遊戲，可以先選「90%+」好評率和「1,000+」評論數，再把滑鼠移到封面上看預告片。
+開啟「設定 → 親友遊戲庫 → 立即同步個人與親友庫」，在 Steam 官方視窗登入與設定相同的本人帳號。勾選一併更新後，往後按頂端「同步」即可同時更新兩份清單。
 
-## 從測試版升級
+- 自動展開「包含的遊戲」，排除免費及不共享區。依 AppID 去重，顯示共享、重疊、僅親友與已退出共享的數量。
+- 支援同帳號的 `results/family.json` 舊快照。僅親友提供的遊戲退出共享時會隱藏，保留收藏與筆記。
+- 若帳號不符、清單為空或未讀完整，保留舊快照。缺少封面時請先讓 Steam 客戶端更新遊戲資料再重試。Steam 網頁改版可能影響線上匯入。
+- 沿用原有的 AI 設定。若希望避免大量新遊戲消耗額度，請先關閉自動分析。
+
+## 從舊版升級
 
 關閉舊版後，以新的 `GameExplorer.exe` 取代舊檔。原有資料位置不變，請保留個人資料夾。日後可從[產品網站](https://craig7351.github.io/steam-game-explorer/)或 [README](https://github.com/craig7351/steam-game-explorer#readme) 下載最新正式版。
 
@@ -23,6 +28,6 @@
 
 ## 使用前請留意
 
-Steam ID 與 API Key 以明文儲存在目前 Windows 使用者的 `%LOCALAPPDATA%\GameExplorerPublic\.env`。請勿公開個人資料夾、備份或金鑰。遊戲資料採累加方式更新，切換帳號會保留舊遊戲。親友共享項目不一定包含在 Steam 清單內。本版尚未支援自動擷取親友快照，也未內附通關時間資料庫。
+Steam ID 與 API Key 以明文儲存在目前 Windows 使用者的 `%LOCALAPPDATA%\GameExplorerPublic\.env`。請勿公開個人資料夾、備份或金鑰。遊戲資料採累加方式更新，切換帳號會保留舊遊戲。WebView2 可能保留 Steam 的登入狀態，請使用自己的 Windows 帳戶。
 
 這是非官方工具，與 Valve 無隸屬關係。

@@ -152,6 +152,13 @@ with tempfile.TemporaryDirectory() as folder:
             [{"app": i + 1, "name": f"Demo {i + 1}", "minutes": 0} for i in range(60)],
         )
         update.metadata = slow_batch
+        update.family.desktop = True
+        update.family.read_online = lambda sid, progress: dict(
+            account=update.family.account(sid),
+            date="2026-12-23",
+            included=2,
+            rows=[dict(app=1, name="Demo 1"), dict(app=62, name="Demo 62")],
+        )
     else:
         seed(home)
         update.library.owned = lambda *args: ({"unique": 1}, [])

@@ -77,3 +77,51 @@
     font-size: 13px;
   }
 }
+
+.familyPanel .familyInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  background: #252538;
+  border: 1px solid #393953;
+  border-radius: 10px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.familyInfo strong {
+  color: #65dfbf;
+}
+.familyInfo span {
+  color: var(--muted);
+}
+.familyPanel small {
+  color: var(--muted);
+}
+.familyPanel label {
+  margin: 10px 0;
+}
+.familyPanel button.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px;
+  margin: 8px 0 12px;
+}
+.familyPanel button.primary svg {
+  width: 16px;
+}
+.familyPanel input[type="file"] {
+  width: 100%;
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+.familyPanel [role="alert"] {
+  color: #ff9399;
+}
+.settings .settingsTabs {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}

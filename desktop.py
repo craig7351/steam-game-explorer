@@ -56,6 +56,8 @@ def launch():
     import uvicorn
     import webview
     import explorer
+    import family
+    family.desktop = not TEST
     import tempfile
 
     scratch = tempfile.TemporaryDirectory() if TEST else None

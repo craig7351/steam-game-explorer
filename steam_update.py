@@ -15,6 +15,7 @@ import ai_api
 import ai_queue
 import cache_images
 import library
+import family
 import supplement
 import sync
 from ai_cli import MODELS, CliError, locate
@@ -59,16 +60,29 @@ def status():
     return job
 
 
-def discover(snapshot=None):
+def discover(snapshot=None, incoming=None):
     sid, key = library.config(file_only=True)
     stats, owned = snapshot if snapshot is not None else library.owned(sid, key)
-    rows = library.merge(sid, owned, stats)
+    previous = None
+    if incoming is not None:
+        incoming = family.validate(incoming, sid)
+        previous = family.current(sid)
+    rows = library.merge(sid, owned, stats, incoming)
     with closing(sync.connect()) as db, db:
         db.execute("begin immediate")
         old = {r[0] for r in db.execute("select app from games")}
         fresh = [r for r in rows if r["app"] not in old]
-        # The ownership response already includes playtime. Never demote or remove
-        # existing titles when a family snapshot is missing or the API is partial.
+        # Only reconcile games from a previous snapshot for this same account.
+        # Keep metadata, personal ownership, notes and favorites on withdrawal.
+        if previous:
+            removed = {r["app"] for r in previous["rows"]} - {
+                r["app"] for r in incoming["rows"]
+            }
+            db.executemany(
+                "update games set family=0, active=personal where app=? and family=1",
+                [(a,) for a in removed],
+            )
+            stats["withdrawn"] = len(removed)
         db.executemany(
             """insert into games(app,name,personal_name,personal,family,minutes,active)
             values(:app,:name,:personal_name,:personal,:family,:minutes,1)
@@ -80,6 +94,12 @@ def discover(snapshot=None):
         )
         for r in fresh:
             sync.task(db, r["app"], "incremental", "metadata")
+        if incoming is not None:
+            sync.checkpoint()
+            library.OUT.mkdir(exist_ok=True, parents=True)
+            library.write(
+                library.OUT / "family.json", json.dumps(incoming, ensure_ascii=False)
+            )
     return stats, fresh
 
 
@@ -172,17 +192,43 @@ def analyze(db, job, provider, model):
     return ""
 
 
-def run(job, lock, provider, model, snapshot=None):
+def run(job, lock, provider, model, snapshot=None, family_request=None):
     with lock:
         warning = True
         message = "同步中斷，請再試一次"
         try:
-            stats, fresh = discover(snapshot) if snapshot is not None else discover()
+            if family_request:
+                sid, key = library.config(file_only=True)
+                library.validate(sid, key)
+                if family_request.online:
+                    save(
+                        job,
+                        "請在 Steam 親友視窗登入，讀取期間請勿捲動",
+                        familyPending=True,
+                    )
+                    incoming = family.read_online(
+                        sid, lambda message: save(job, message)
+                    )
+                else:
+                    incoming = family.validate(family_request.data, sid)
+                sync.checkpoint()
+                save(job, "正在比對個人與親友遊戲庫")
+                stats, fresh = discover(incoming=incoming)
+            else:
+                stats, fresh = (
+                    discover(snapshot) if snapshot is not None else discover()
+                )
             job.update(
                 added=len(fresh),
                 names=[r["name"] for r in fresh[:20]],
                 family=stats["family_date"],
                 owned=stats["unique"],
+                shared=stats.get("family_included", 0),
+                extra=stats.get("family_only", 0),
+                overlap=stats.get("overlap", 0),
+                withdrawn=stats.get("withdrawn", 0),
+                familyUpdated=bool(family_request),
+                familyPending=False,
             )
             with closing(sync.connect()) as db:
                 ids = pending(db, "metadata")
@@ -230,7 +276,9 @@ def run(job, lock, provider, model, snapshot=None):
                     ) + f"{left} 款下載未完成，請再同步"
                 warning = bool(message)
                 message = message or (
-                    "同步完成" if fresh or job["resumed"] else "遊戲庫已是最新狀態"
+                    "同步完成"
+                    if fresh or job["resumed"] or family_request
+                    else "遊戲庫已是最新狀態"
                 )
         except sync.Interrupted:
             job["paused"] = True
@@ -261,6 +309,38 @@ class Choice(ai_api.Provider):
     auto: bool = False
 
 
+class FamilyChoice(Choice):
+    online: bool = False
+    data: dict | None = None
+
+
+@router.get("/family")
+def family_status():
+    sid, key = library.config(file_only=True)
+    current = family.current(sid) if sid else None
+    return dict(
+        desktop=family.desktop,
+        configured=bool(sid and key),
+        date=current.get("date") if current else None,
+        count=current.get("included", 0) if current else 0,
+    )
+
+
+@router.post("/family")
+def family_start(choice: FamilyChoice):
+    try:
+        sid, key = library.config(file_only=True)
+        library.validate(sid, key)
+        if choice.online:
+            if not family.desktop:
+                raise library.Problem("線上更新需使用 Windows 桌面版。")
+        else:
+            choice.data = family.validate(choice.data, sid)
+    except library.Problem as exc:
+        raise HTTPException(400, str(exc)) from None
+    return launch(choice, family_request=choice)
+
+
 @router.post("/pause")
 def pause():
     current = status()
@@ -276,7 +356,7 @@ def start(choice: Choice):
     return launch(choice)
 
 
-def launch(choice, snapshot=None):
+def launch(choice, snapshot=None, family_request=None):
     if choice.model not in MODELS[choice.provider]:
         raise HTTPException(400, "不支援的模型")
     lock = acquire()
@@ -294,7 +374,7 @@ def launch(choice, snapshot=None):
         first = job.copy()
         threading.Thread(
             target=run,
-            args=(job, lock, choice.provider, choice.model, snapshot),
+            args=(job, lock, choice.provider, choice.model, snapshot, family_request),
             daemon=True,
         ).start()
         return first

@@ -85,9 +85,10 @@ def write(path, text):
         tmp.unlink(missing_ok=True)
 
 
-def merge(sid, rows, stats):
+def merge(sid, rows, stats, family=None):
     path = OUT / "family.json"
-    family = json.loads(path.read_text("utf8")) if path.exists() else {}
+    if family is None:
+        family = json.loads(path.read_text("utf-8-sig")) if path.exists() else {}
     if family.get("account") != hashlib.sha256(sid.encode()).hexdigest():
         family = {}
     shared = {r["app"]: r["name"] for r in family.get("rows", [])}

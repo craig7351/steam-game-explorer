@@ -1,3 +1,4 @@
+import type { FamilyRequest } from "./Family";
 import { Welcome, type SetupInfo } from "./Welcome";
 import { Settings as PreferencesDialog, previewDefaults } from "./Settings";
 import { Settings as Gear } from "lucide-react";
@@ -772,6 +773,7 @@ function App({
   initialData: Personal;
 }) {
   const [f, change] = useState(defaults);
+  const familySync = useRef<((request: FamilyRequest) => void) | null>(null);
   const [settings, openSettings] = useState(false);
   const [prefs, savePrefs] = useLocal("ge.previewPrefs", previewDefaults);
   const [traits, saveTraits] = useLocal<Traits>("ge.traits", {});
@@ -1196,7 +1198,7 @@ function App({
             <Sparkles />
             <span>推薦</span>
           </button>
-          <SteamSync refresh={refreshGames} />
+          <SteamSync refresh={refreshGames} ref={familySync} />
           <button
             className="prefsButton"
             title="設定"
@@ -1616,6 +1618,10 @@ function App({
       {settings && (
         <Modal close={() => openSettings(false)}>
           <PreferencesDialog
+            startFamily={(request) => {
+              openSettings(false);
+              familySync.current?.(request);
+            }}
             job={ai.job}
             prefs={prefs}
             apply={(v) => {

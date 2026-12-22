@@ -1,3 +1,4 @@
+import { Family, type FamilyRequest } from "./Family";
 import { Account } from "./Account";
 import { useState } from "react";
 import { Settings2, Sparkles, Film, RotateCcw } from "lucide-react";
@@ -16,8 +17,10 @@ export function Settings({
   prefs,
   job,
   apply,
+  startFamily,
 }: {
   prefs: Preferences;
+  startFamily: (request: FamilyRequest) => void;
   job?: Status;
   apply: (p: Preferences) => void;
 }) {
@@ -46,7 +49,7 @@ export function Settings({
         設定
       </h2>
       <div className="settingsTabs">
-        {["一般", "Steam 帳號", "備份與還原"].map((t) => (
+        {["一般", "Steam 帳號", "親友遊戲庫", "備份與還原"].map((t) => (
           <button
             key={t}
             aria-pressed={tab === t}
@@ -169,6 +172,8 @@ export function Settings({
             </button>
           </footer>
         </form>
+      ) : tab === "親友遊戲庫" ? (
+        <Family start={startFamily} />
       ) : (
         <Account
           key={tab}

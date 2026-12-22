@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import type { FamilyRequest } from "./Family";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useImperativeHandle,
+  type Ref,
+} from "react";
 import { RefreshCw, X, CheckCircle2, AlertCircle } from "lucide-react";
 import type { Game } from "./model";
 import "./steamSync.css";
@@ -20,11 +27,23 @@ type Update = {
   names?: string[];
   model?: string;
   family?: string;
+  shared?: number;
+  overlap?: number;
+  extra?: number;
+  withdrawn?: number;
+  familyUpdated?: boolean;
+  familyPending?: boolean;
   owned?: number;
   finished?: number;
 };
 
-export function SteamSync({ refresh }: { refresh: (rows: Game[]) => void }) {
+export function SteamSync({
+  refresh,
+  ref,
+}: {
+  ref: Ref<(request: FamilyRequest) => void>;
+  refresh: (rows: Game[]) => void;
+}) {
   const [job, setJob] = useState<Update>();
   const [open, show] = useState(false);
   const [error, fail] = useState("");
@@ -48,11 +67,20 @@ export function SteamSync({ refresh }: { refresh: (rows: Game[]) => void }) {
   const timer = useRef(0);
   const serial = useRef(0);
   const busy = sending || job?.running;
-  async function check(start = false) {
+  useImperativeHandle(ref, () => (request) => {
+    if (busy) {
+      show(true);
+      fail("已有同步工作，請完成後再匯入親友庫。");
+      return;
+    }
+    check(true, request);
+  });
+  async function check(start = false, family?: FamilyRequest) {
     const seq = ++serial.current;
     clearTimeout(timer.current);
     if (start) {
       fail("");
+      setJob(undefined);
       show(true);
       send(true);
     }
@@ -62,7 +90,7 @@ export function SteamSync({ refresh }: { refresh: (rows: Game[]) => void }) {
         localStorage.getItem("ge.model") || "codex/gpt-6-luna"
       ).split("/");
       const res = await fetch(
-        "/api/sync",
+        family ? "/api/sync/family" : "/api/sync",
         start
           ? {
               method: "POST",
@@ -71,6 +99,7 @@ export function SteamSync({ refresh }: { refresh: (rows: Game[]) => void }) {
                 "X-Game-Explorer": "1",
               },
               body: JSON.stringify({
+                ...family,
                 provider,
                 model,
                 auto: localStorage.getItem("ge.syncAI") === "true",
@@ -169,7 +198,20 @@ export function SteamSync({ refresh }: { refresh: (rows: Game[]) => void }) {
         title={["同步 Steam 遊戲庫", date && "上次同步 " + date]
           .filter(Boolean)
           .join("\n")}
-        onClick={() => (busy ? show(true) : check(true))}
+        onClick={() =>
+          busy
+            ? show(true)
+            : check(
+                true,
+                (
+                  job?.paused
+                    ? job.familyPending
+                    : localStorage.getItem("ge.family") === "true"
+                )
+                  ? { online: true }
+                  : undefined,
+              )
+        }
       >
         <RefreshCw className={busy ? "syncSpin" : ""} />
         <span>{busy ? "同步中" : "同步"}</span>
@@ -195,7 +237,12 @@ export function SteamSync({ refresh }: { refresh: (rows: Game[]) => void }) {
             </button>
           )}
           {job?.paused && !busy && (
-            <button className="pauseDownload" onClick={() => check(true)}>
+            <button
+              className="pauseDownload"
+              onClick={() =>
+                check(true, job.familyPending ? { online: true } : undefined)
+              }
+            >
               繼續同步
             </button>
           )}
@@ -217,6 +264,14 @@ export function SteamSync({ refresh }: { refresh: (rows: Game[]) => void }) {
                 個人庫 {job.owned} 款 ·{" "}
                 {job.family ? "親友快照 " + job.family : "未套用親友快照"}
               </p>
+              {!!job.family && (
+                <p>
+                  {job.familyUpdated ? "已更新" : "沿用快照"} · 共享{" "}
+                  {job.shared} 款 · 重疊 {job.overlap} 款 · 僅親友 {job.extra}{" "}
+                  款
+                  {job.withdrawn ? " · 退出共享 " + job.withdrawn + " 款" : ""}
+                </p>
+              )}
               <p>
                 新增 {job.added || 0} 款
                 {job.resumed ? " · 接續 " + job.resumed + " 款" : ""} ·{" "}
