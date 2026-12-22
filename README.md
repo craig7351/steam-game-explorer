@@ -1,8 +1,8 @@
-# Game Explorer · 0.9.0-beta.2
+# Game Explorer
 
 Windows 上的繁體中文 Steam 個人遊戲庫。依玩家好評率、評論數、標籤、語言與遊玩時間找遊戲，停留在封面上預覽影片或截圖。可自行建立收藏集、寫筆記和備份。
 
-[產品介紹網站](https://craig7351.github.io/steam-game-explorer/) · **Windows x64 · 測試版**　[下載 GameExplorer.exe](https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer.exe) · [全部發布檔案與校驗碼](https://github.com/craig7351/steam-game-explorer/releases/tag/v0.9.0-beta.2)
+[產品介紹網站](https://craig7351.github.io/steam-game-explorer/) · **Windows x64**　[下載最新版 GameExplorer.exe](https://github.com/craig7351/steam-game-explorer/releases/latest/download/GameExplorer.exe) · [全部發布檔案與校驗碼](https://github.com/craig7351/steam-game-explorer/releases/latest)
 
 已有 EXE 就可以直接開始，不需要下載原始碼。
 
@@ -10,9 +10,9 @@ Windows 上的繁體中文 Steam 個人遊戲庫。依玩家好評率、評論�
 
 [![觀看 Game Explorer 操作影片。依好評率與評論數篩選 Steam 遊戲並在右側預覽](docs/media/preview.jpg)](docs/media/GameExplorer-Quickstart-zh-TW.mp4)
 
-[開啟操作影片（MP4）](docs/media/GameExplorer-Quickstart-zh-TW.mp4) · [繁體中文字幕（SRT）](docs/media/GameExplorer-Quickstart-zh-TW.srt) · [版本說明](RELEASE_NOTES.md)
+[開啟操作影片（MP4）](docs/media/GameExplorer-Quickstart-zh-TW.mp4) · [繁體中文字幕（SRT）](docs/media/GameExplorer-Quickstart-zh-TW.srt) · [版本說明](https://github.com/craig7351/steam-game-explorer/releases/latest)
 
-影片有繁中操作提示，沒有旁白。點選圖片後若未播放，可[下載 MP4](https://github.com/craig7351/steam-game-explorer/releases/download/v0.9.0-beta.2/GameExplorer-Quickstart-zh-TW.mp4) 在本機觀看。示範使用測試帳號的遊戲清單，帳號欄位使用示意值，已剪短同步等待時間。
+影片有繁中操作提示，沒有旁白。點選圖片後若未播放，可[下載 MP4](https://github.com/craig7351/steam-game-explorer/releases/latest/download/GameExplorer-Quickstart-zh-TW.mp4) 在本機觀看。示範使用測試帳號的遊戲清單，帳號欄位使用示意值，已剪短同步等待時間。
 
 | 時間 | 操作 |
 | --- | --- |
@@ -26,7 +26,7 @@ Windows 上的繁體中文 Steam 個人遊戲庫。依玩家好評率、評論�
 
 ## 第一次使用
 
-Windows 10 或 11 x64 需要 Microsoft Edge WebView2 Runtime。若系統缺少元件，可從 [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/) 安裝 Evergreen Runtime。本測試版沒有程式碼簽章，請確認檔案來源。
+Windows 10 或 11 x64 需要 Microsoft Edge WebView2 Runtime。若系統缺少元件，可從 [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/) 安裝 Evergreen Runtime。目前的 EXE 沒有程式碼簽章，請確認檔案來源。
 
 1. 雙擊 `GameExplorer.exe`。使用者不必安裝 Python、Node.js 或 AI 工具。
 2. 從 [Steam 帳戶資訊](https://store.steampowered.com/account/) 取得 17 位 SteamID64，從 [Steam Web API](https://steamcommunity.com/dev/apikey) 取得自己的金鑰。只在程式內填入這兩項，按「驗證遊戲庫」。不需要 Steam 密碼或 Steam Guard 驗證碼。
@@ -53,7 +53,7 @@ Steam 回傳的個人清單可能不含親友共享項目，本版沒有自動�
 
 ## 自動建置
 
-[Windows desktop 工作流程](https://github.com/craig7351/steam-game-explorer/actions/workflows/windows.yml) 在推送 main、推送版本標籤或手動執行時，以 Windows x64 建置 EXE、執行離線測試並檢查封裝內容。成功後可下載 GameExplorer-windows-x64 建置產物。推送與前端版本一致的 v 開頭標籤，還會建立供維護者檢查的預發布草稿。建置不需要 Steam 帳號或金鑰。
+[Windows desktop 工作流程](https://github.com/craig7351/steam-game-explorer/actions/workflows/windows.yml) 在推送 main、推送版本標籤或手動執行時，以 Windows x64 建置 EXE、執行離線測試並檢查封裝內容。成功後可下載 GameExplorer-windows-x64 建置產物。推送與前端版本一致的 v 開頭標籤，還會建立供維護者檢查的發布草稿。帶有預發布識別碼的標籤會建立預發布草稿，正式版發布後首頁和網站的下載連結會自動指向最新正式版。建置不需要 Steam 帳號或金鑰。
 
 ## 從原始碼建置
 

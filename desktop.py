@@ -18,7 +18,7 @@ HOME = (
 )
 PROFILE = Path(os.environ["LOCALAPPDATA"]) / "GameExplorerPublic"
 TEST = "--smoke-test" in sys.argv
-TITLE = "Game Explorer · Beta"
+TITLE = "Game Explorer"
 PORT = 18867 if TEST else 18866
 
 

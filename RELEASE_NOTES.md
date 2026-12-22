@@ -1,6 +1,10 @@
-# Game Explorer v0.9.0-beta.2 · Windows 測試版
+# Game Explorer · Windows 正式版
 
 用繁體中文整理 Steam 遊戲庫。想挑一款今晚就玩的遊戲，可以先選「90%+」好評率和「1,000+」評論數，再把滑鼠移到封面上看預告片。
+
+## 從測試版升級
+
+關閉舊版後，以新的 `GameExplorer.exe` 取代舊檔。原有資料位置不變，請保留個人資料夾。日後可從[產品網站](https://craig7351.github.io/steam-game-explorer/)或 [README](https://github.com/craig7351/steam-game-explorer#readme) 下載最新正式版。
 
 ## 下載與啟動
 

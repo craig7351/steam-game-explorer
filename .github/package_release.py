@@ -13,6 +13,13 @@ from PyInstaller.archive.readers import CArchiveReader
 version = json.loads(Path("frontend/package.json").read_text("utf8"))["version"]
 if os.getenv("GITHUB_REF_TYPE") == "tag" and os.environ["GITHUB_REF_NAME"] != "v" + version:
     raise SystemExit("The tag must match frontend/package.json")
+# Keep the public download entry points valid across releases.
+for page in ("README.md", "docs/index.html"):
+    text = Path(page).read_text("utf8")
+    if "/releases/latest/download/GameExplorer.exe" not in text or re.search(
+        r"/releases/(?:download|tag)/v[0-9]", text
+    ):
+        raise SystemExit(f"{page} must use the latest stable release links")
 out = Path("release")
 exe = out / "GameExplorer.exe"
 if set(out.iterdir()) != {exe} or not exe.is_file():
