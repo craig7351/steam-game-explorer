@@ -11,11 +11,19 @@ import {
   ExternalLink,
   ChevronLeft,
 } from "lucide-react";
+import {
+  pickFolder,
+  openDataFolder as openFolder,
+  type Folder,
+} from "./DataFolder";
+import { FolderOpen } from "lucide-react";
 import { Account } from "./Account";
 import { ModelOptions, type Status } from "./Intelligence";
 import "./welcome.css";
 
 export type SetupInfo = {
+  picker: boolean;
+  missing: boolean;
   path: string;
   alternate: string | null;
   free: number;
@@ -60,7 +68,48 @@ export function Welcome({
       })
       .catch(() => {});
   }, []);
-  const path = alternate ? info.alternate : info.path;
+  const [folder, selectFolder] = useState<Folder | null>(null);
+  const path = folder?.path ?? (alternate ? info.alternate : info.path);
+  async function browse() {
+    wait(true);
+    fail("");
+    try {
+      const next = await pickFolder();
+      if (!next) return;
+      if (next.count !== null) {
+        if (
+          window.confirm(
+            "找到 " +
+              next.count +
+              " 款遊戲，直接開啟這個資料夾嗎？\n" +
+              next.path +
+              "\n不會合併資料。",
+          )
+        )
+          await openFolder(next);
+      } else {
+        selectFolder(next);
+        choose(false);
+      }
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  const browseButton = info.picker && (
+    <button
+      type="button"
+      className="folderPick"
+      disabled={busy}
+      onClick={browse}
+    >
+      <FolderOpen size={18} />
+      <span>
+        {folder ? "已選擇 " + folder.path : "手動指定資料夾或開啟現有遊戲庫"}
+      </span>
+    </button>
+  );
   const [provider, engine] = model.split("/");
   async function next() {
     if (busy) return;
@@ -100,6 +149,7 @@ export function Welcome({
             sid: local ? "" : sid.trim(),
             key: local ? "" : key.trim(),
             alternate,
+            folder: folder?.token,
             auto: auto && !offline,
             provider,
             model: engine,
@@ -195,6 +245,12 @@ export function Welcome({
             {step === 0 && (
               <>
                 <h1>連接你的 Steam 遊戲庫</h1>
+                {info.missing && (
+                  <small className="folderNotice">
+                    找不到原本的資料夾。可以重新設定，或選擇已移動的遊戲庫。
+                  </small>
+                )}
+                {browseButton}
                 <div className="modeSwitch">
                   <button
                     type="button"
@@ -309,10 +365,15 @@ export function Welcome({
                 </p>
                 <button
                   type="button"
-                  className={"storage " + (!alternate ? "chosen" : "")}
-                  onClick={() => choose(false)}
+                  className={
+                    "storage " + (!folder && !alternate ? "chosen" : "")
+                  }
+                  onClick={() => {
+                    selectFolder(null);
+                    choose(false);
+                  }}
                 >
-                  <b>個人資料夾 · 建議</b>
+                  <b>目前位置 · 預設</b>
                   <small>{info.path}</small>
                   <small>剩餘 {(info.free / 1073741824).toFixed(1)} GB</small>
                 </button>
@@ -320,14 +381,18 @@ export function Welcome({
                   <button
                     type="button"
                     className={"storage " + (alternate ? "chosen" : "")}
-                    onClick={() => choose(true)}
+                    onClick={() => {
+                      selectFolder(null);
+                      choose(true);
+                    }}
                   >
                     <b>與程式放在同一磁碟</b>
                     <small>{info.alternate}</small>
                   </button>
                 )}
+                {browseButton}
                 <small>
-                  資料保存在本機。請選擇可寫入、長期保留且不與他人共用的位置。
+                  資料保存在本機。請選擇可寫入、長期保留且不與他人共用的位置。手動指定的資料夾會直接用來存放資料庫。
                 </small>
               </>
             )}

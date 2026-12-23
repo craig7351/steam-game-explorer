@@ -150,6 +150,10 @@ with tempfile.TemporaryDirectory() as folder:
     update.local_catalog.steam_root = lambda: home
     update.local_catalog.read = lambda: []
     if local:
+        paths = [home / "custom", home / "copied", home / "empty", home / "custom"]
+        for target in paths[:3]:
+            target.mkdir()
+        explorer.onboarding.picker = lambda: paths.pop(0)
         update.local_catalog.read = lambda: [
             dict(
                 app=i,

@@ -1,6 +1,7 @@
 import { Family, type FamilyRequest } from "./Family";
 import { LocalScan } from "./LocalScan";
 import type { Game } from "./model";
+import { DataFolder } from "./DataFolder";
 import { Account } from "./Account";
 import { useState } from "react";
 import { Settings2, Sparkles, Film, RotateCcw } from "lucide-react";
@@ -55,18 +56,23 @@ export function Settings({
         設定
       </h2>
       <div className="settingsTabs">
-        {["一般", "本機掃描", "Steam 帳號", "親友遊戲庫", "備份與還原"].map(
-          (t) => (
-            <button
-              key={t}
-              aria-pressed={tab === t}
-              disabled={busy}
-              onClick={() => page(t)}
-            >
-              {t}
-            </button>
-          ),
-        )}
+        {[
+          "一般",
+          "本機掃描",
+          "Steam 帳號",
+          "親友遊戲庫",
+          "資料位置",
+          "備份與還原",
+        ].map((t) => (
+          <button
+            key={t}
+            aria-pressed={tab === t}
+            disabled={busy}
+            onClick={() => page(t)}
+          >
+            {t}
+          </button>
+        ))}
       </div>
       {tab === "一般" ? (
         <form
@@ -180,6 +186,8 @@ export function Settings({
             </button>
           </footer>
         </form>
+      ) : tab === "資料位置" ? (
+        <DataFolder busy={busy} wait={setBusy} />
       ) : tab === "本機掃描" ? (
         <LocalScan
           busy={busy}

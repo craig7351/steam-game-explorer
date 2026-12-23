@@ -38,7 +38,10 @@ for (const button of document.querySelectorAll("[data-time]")) {
     const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
-    video.setAttribute("aria-label", "Game Explorer 繁體中文操作示範");
+    video.setAttribute(
+      "aria-label",
+      "Game Explorer 操作示範，台灣華語合成旁白與繁體中文字幕",
+    );
     video.src = "media/GameExplorer-Quickstart-zh-TW.mp4";
     const start = Number(button.dataset.time);
     if (start) {

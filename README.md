@@ -10,7 +10,7 @@
 
 1. 雙擊 `GameExplorer.exe`，選擇 **純本機掃描 → 掃描本機遊戲庫**。不必安裝 Python、Node.js 或 AI 工具。
 2. 想看介紹、評價與預覽影片，勾選「連線下載商店介紹、評價與預覽媒體」。**這些功能也不需要 API Key**。不勾選即可離線同步。
-3. 確認遊戲數量和資料位置，按「開始同步」。日後按主畫面的「同步」即可重新掃描。程式不會安裝遊戲。
+3. 確認遊戲數量，選擇預設位置或[自訂資料目錄](#自訂資料目錄)，按「開始同步」。日後按主畫面的「同步」即可重新掃描。程式不會安裝遊戲。
 4. 在「設定 → 本機掃描」查看待確認、已加入及已忽略的遊戲。可以搜尋名稱或 AppID、加入、忽略及還原。程式會記住選擇，保留收藏和筆記。
 
 ![首次設定提供純本機掃描與選用 API Key 兩種方式](docs/media/local-setup.png)
@@ -29,32 +29,41 @@
 
 ## 操作影片
 
-影片開頭是**選用的 API 設定**，使用純本機掃描可直接從 00:42 看篩選與預覽。
+跟著台灣華語旁白與繁體中文字幕，從免登入掃描、指定資料目錄，一路看到如何切換現有遊戲庫。
 
 [![觀看 Game Explorer 操作影片。依好評率與評論數篩選 Steam 遊戲並在右側預覽](docs/media/preview.jpg)](docs/media/GameExplorer-Quickstart-zh-TW.mp4)
 
 [開啟操作影片（MP4）](docs/media/GameExplorer-Quickstart-zh-TW.mp4) · [繁體中文字幕（SRT）](docs/media/GameExplorer-Quickstart-zh-TW.srt) · [更新記錄](https://github.com/craig7351/steam-game-explorer/releases/latest)
 
-影片有繁中操作提示，沒有旁白。點選圖片後若未播放，可[下載 MP4](https://github.com/craig7351/steam-game-explorer/releases/latest/download/GameExplorer-Quickstart-zh-TW.mp4) 在本機觀看。示範使用測試帳號的遊戲清單，帳號欄位使用示意值，已剪短同步等待時間。
+影片長約 1 分 54 秒，使用台灣華語合成旁白和繁體中文字幕。畫面採用測試資料與示意路徑，省略下載等待時間及系統選擇資料夾的視窗。若無法直接播放，可[下載 MP4](https://github.com/craig7351/steam-game-explorer/releases/latest/download/GameExplorer-Quickstart-zh-TW.mp4)。
 
 | 時間 | 操作 |
 | --- | --- |
-| 00:00 | 選用 Steam ID 與 API Key |
-| 00:14 | 驗證遊戲數量、選擇資料夾 |
-| 00:21 | 選擇是否啟用 AI |
-| 00:26 | 開始、暫停與繼續同步 |
-| 00:42 | 篩選好評率至少 90%、評論至少 1,000 則的遊戲 |
-| 00:49 | 停留預覽影片，點選封面固定預覽並翻看截圖 |
-| 01:02 | 加入最愛與更新遊戲庫 |
+| 00:00 | 免登入掃描、商店資料下載與選用 API Key |
+| 00:20 | 掃描清單、指定自訂資料夾 |
+| 00:38 | 選擇是否開啟 AI 分析、開始同步 |
+| 00:49 | 依好評率與評論數篩選 |
+| 01:01 | 滑過封面看預告、固定預覽與翻看截圖 |
+| 01:12 | 加入我的最愛 |
+| 01:24 | 複製遊戲庫到另一顆硬碟或開啟原庫 |
+| 01:42 | 原目錄失效時重新設定 |
 
 ## 執行需求
 
 Windows 10 或 11 x64 需要 Microsoft Edge WebView2 Runtime。若缺少元件，可從 [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/) 安裝 Evergreen Runtime。EXE 沒有程式碼簽章，請確認下載來源。
 
+## 自訂資料目錄
+
+首次設定時按「手動指定資料夾或開啟現有遊戲庫」，或在主畫面開啟「設定 → 資料位置 → 選擇資料夾」。例如選擇空的 `D:\GameLibrary`，程式就會直接建立 `D:\GameLibrary\game_explorer.db`，不會再加一層 `data`，也不會移動 Steam 遊戲本體。
+
+- 選空資料夾可建立新庫。從設定切換時，選「複製並切換」能帶走目前的遊戲庫、收藏、圖片快取及備份。若要重新設定，選「從空白遊戲庫開始」。兩種方式都會保留原資料夾。
+- 選含有 `game_explorer.db` 的資料夾或原來的 `GameExplorerData`，可直接開啟既有遊戲庫，不會合併兩份清單。
+- 若啟動時找不到指定的資料夾，會回到首次設定。需要原庫時先接上磁碟，再手動選擇原資料夾。Steam ID 和 API Key 仍由 Windows 使用者目錄中的設定檔管理。
+
 ## 本機資料與隱私
 
 - 桌面程式使用 `%LOCALAPPDATA%\GameExplorerPublic`。若啟用 API，Steam ID 和金鑰以明文存入此處的 `.env`，即使選用另一個資料磁碟也一樣。請只分享 EXE，勿分享個人資料夾、金鑰、資料庫或備份。
-- 預設資料庫、圖片與備份分別放在 `data`、`data\cache`、`data\backups`。選用另一磁碟時，這些目錄位於 GameExplorerData 下。透過設定更改金鑰或帳號不會清空舊遊戲，建議一個 Windows 使用者只管理一個 Steam 帳號。
+- 預設資料庫、圖片與備份分別放在 `data`、`data\cache`、`data\backups`。手動選定資料夾後，資料庫直接存入該位置，圖片與備份分別在其下的 `cache` 和 `backups`。透過設定更改金鑰或帳號不會清空舊遊戲，建議一個 Windows 使用者只管理一個 Steam 帳號。
 - 桌面服務只監聽本機 127.0.0.1 的 18866 埠。本機掃描可離線使用。API 查詢、商店資料下載與影片播放需要連網，會向 Steam 及其內容傳遞服務請求資料。先前快取的遊戲資料可離線瀏覽。
 - AI 只透過已安裝並登入的 Claude、Codex 或 AGY CLI 執行。開啟後，遊戲名稱、AppID、簡介、標籤或搜尋文字可能傳往所選供應商並消耗額度。請先確認自己的方案。
 - 在設定建立備份。換機時將自己建立的原始 ZIP 放入新電腦的備份資料夾，再開啟「從備份還原」。預設不含金鑰。若勾選帳號加密備份，須在原電腦同一 Windows 帳戶還原帳號。其他備份內容未加密。備份不含遊戲本體和存檔。

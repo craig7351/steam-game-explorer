@@ -103,6 +103,12 @@ def launch():
                 background_color="#101117",
                 text_select=True,
             )
+
+            def choose_data():
+                paths = window.create_file_dialog(webview.FileDialog.FOLDER)
+                return paths[0] if paths else None
+
+            explorer.onboarding.picker = choose_data
             done = threading.Event()
             window.events.closed += done.set
 

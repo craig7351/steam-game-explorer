@@ -1,10 +1,13 @@
 """First-run tests use isolated Windows profiles and synthetic ownership data."""
 
-from contextlib import closing
-from pathlib import Path
+import json
 import tempfile
 import unittest
+from contextlib import closing
+from pathlib import Path
 from unittest.mock import patch
+
+from fastapi import HTTPException
 
 import ai_queue
 import cache_images
@@ -27,7 +30,7 @@ class FirstRunTests(unittest.TestCase):
             (library, "OUT ENV"),
             (sync, "DATA DB"),
             (personal, "ROOT DB"),
-            (onboarding, "PROFILE INSTALL"),
+            (onboarding, "PROFILE INSTALL picker selection missing"),
             (cache_images, "DATA"),
             (explorer, "DATA"),
             (ai_queue, "ROOT"),
@@ -42,6 +45,7 @@ class FirstRunTests(unittest.TestCase):
 
     def test_offline_and_reconcile(self):
         from fastapi import HTTPException
+
         import preferences
 
         rows = [
@@ -113,6 +117,90 @@ class FirstRunTests(unittest.TestCase):
         self.assertIn("scanWarning", job)
         self.assertEqual(job["added"], 1)
         self.assertEqual(explorer.games()[0]["personal"], 1)
+
+    def choose(self, folder):
+        with patch.object(onboarding, "picker", return_value=str(folder)):
+            return onboarding.pick()
+
+    def test_missing_path_shows_first_run_even_with_key(self):
+        library.save_config("1" * 17, "a" * 32)
+        local_catalog.configure("api", True)
+        location = self.home / "location.json"
+        old = self.install / "GameExplorerData"
+        location.write_text(json.dumps({"home": str(old)}))
+        explorer.initialize(self.home, self.install)
+        self.assertFalse(old.exists())
+        self.assertTrue(onboarding.status()["missing"])
+        self.assertFalse(onboarding.status()["ready"])
+        new = sync.DATA
+        self.assertNotEqual(new, self.home / "data")
+        explorer.initialize(self.home, self.install)
+        self.assertEqual(new, sync.DATA)
+        self.assertFalse(onboarding.status()["ready"])
+        new.rename(self.home / "disconnected")
+        explorer.initialize(self.home, self.install)
+        self.assertFalse(onboarding.status()["ready"])
+
+    def test_direct_data_and_change_folder(self):
+        source = self.home / "任意名稱"
+        source.mkdir()
+        token = self.choose(source)["token"]
+        with (
+            patch.object(local_catalog, "read", return_value=[]),
+            patch.object(update, "launch"),
+        ):
+            onboarding.setup(onboarding.Setup(mode="local", folder=token))
+        self.assertEqual(sync.DATA, source)
+        self.assertFalse((source / "data").exists())
+        with closing(sync.connect()) as db, db:
+            db.execute("insert into games(app,name,active) values(1,'Test',1)")
+        with closing(personal.connect()) as db, db:
+            db.execute("insert into records(app,note) values(1,'saved')")
+        for name in ("cache", "backups"):
+            (source / name).mkdir()
+            (source / name / "sample").write_text("test")
+        other = self.home / "other"
+        other.mkdir()
+        target = self.choose(other)
+        req = onboarding.Folder(token=target["token"], copy_current=True)
+        with update.acquire(), self.assertRaises(HTTPException):
+            onboarding.change_folder(req)
+        onboarding.change_folder(req)
+        explorer.initialize(self.home, self.install)
+        self.assertEqual(sync.DATA, other)
+        self.assertEqual(onboarding.status()["count"], 1)
+        self.assertTrue((source / "game_explorer.db").exists())
+        self.assertTrue((other / "cache/sample").exists())
+        self.assertTrue((other / "backups/sample").exists())
+        with closing(personal.connect()) as db:
+            self.assertEqual(
+                db.execute("select note from records").fetchone()[0], "saved"
+            )
+        old = self.choose(source)
+        self.assertEqual(old["count"], 1)
+        with self.assertRaises(HTTPException):
+            onboarding.change_folder(
+                onboarding.Folder(token=old["token"], copy_current=True)
+            )
+        onboarding.change_folder(onboarding.Folder(token=old["token"]))
+        self.assertEqual(sync.DATA, source)
+        empty = self.home / "empty"
+        empty.mkdir()
+        onboarding.change_folder(onboarding.Folder(token=self.choose(empty)["token"]))
+        self.assertFalse(onboarding.status()["ready"])
+
+    def test_reject_nonempty_and_changed_folder(self):
+        folder = self.home / "custom"
+        folder.mkdir()
+        tok = self.choose(folder)["token"]
+        (folder / "private").write_text("unrelated")
+        with self.assertRaises(HTTPException):
+            onboarding.change_folder(onboarding.Folder(token=tok))
+        self.assertFalse((folder / "game_explorer.db").exists())
+        (folder / "game_explorer.db").write_text("invalid")
+        with self.assertRaises(HTTPException):
+            self.choose(folder)
+        self.assertEqual(sync.DATA, self.home / "data")
 
     def test_zero_and_alternate_storage(self):
         self.request.alternate = True

@@ -12,6 +12,8 @@ test("offline setup, decisions, one-click rescan and API switch", async ({
   await expect(setup.locator("input[type=password]")).toHaveCount(0);
   await expect(setup).toBeVisible();
   await p.screenshot({ path: "../results/local-setup.png" });
+  await setup.getByText("手動指定資料夾或開啟現有遊戲庫").click();
+  await expect(setup).toContainText("custom");
   await setup.getByText("掃描本機遊戲庫").click();
   await expect(setup).toContainText("另有 2 款待確認");
   await setup.locator(".primary").click();
@@ -38,6 +40,25 @@ test("offline setup, decisions, one-click rescan and API switch", async ({
   await p.getByText("已忽略 1").click();
   await list.getByText("還原").click();
   await expect(p.locator(".count")).toHaveText("3");
+  const folder = async () => {
+    await p.getByText("資料位置", { exact: true }).first().click();
+    await p.getByRole("button", { name: "選擇資料夾", exact: true }).click();
+  };
+  await folder();
+  await expect(p.locator(".dataFolder")).toContainText("custom");
+  await p.getByText("複製並切換").click();
+  await expect(p.locator("dialog")).toHaveCount(0);
+  await expect(p.locator(".count")).toHaveText("3");
+  await p.getByRole("button", { name: "設定", exact: true }).click();
+  await folder();
+  await expect(p.locator(".dataFolder")).toContainText("copied");
+  await p.getByText("從空白遊戲庫開始").click();
+  await p.getByText("切換並重新設定").click();
+  await expect(setup).toBeVisible();
+  p.once("dialog", (d) => d.accept());
+  await setup.getByText("手動指定資料夾或開啟現有遊戲庫").click();
+  await expect(p.locator(".count")).toHaveText("3");
+  await p.getByRole("button", { name: "設定", exact: true }).click();
   await p.getByText("Steam 帳號", { exact: true }).first().click();
   await p.getByLabel("Steam ID", { exact: true }).fill("1".repeat(17));
   await p.getByLabel("Steam Web API Key", { exact: true }).fill("a".repeat(32));

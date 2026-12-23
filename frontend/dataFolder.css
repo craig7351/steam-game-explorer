@@ -1,0 +1,56 @@
+.folderPath,
+.folderPick {
+  margin: 10px 0;
+  font-size: 14px;
+  padding: 12px;
+  background: #232433;
+  color: #d6caff;
+  border: 1px solid #46435d;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  height: auto;
+}
+.folderPick {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.dataFolder .folderPick {
+  margin: 14px 0;
+}
+.dataFolder label {
+  justify-content: flex-start;
+}
+.dataFolder .primary {
+  margin-top: 14px;
+}
+.dataFolder [role="alert"],
+.welcome small.folderNotice {
+  color: #ffce96;
+}
+.welcome .folderPick {
+  margin: 0;
+  text-align: left;
+}
+.welcome .folderPick span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.welcome .storage {
+  height: auto;
+}
+.welcome > section .welcomeBody {
+  max-height: calc(100vh - 56px);
+  min-height: min(516px, calc(100vh - 56px));
+}
+.welcome .welcomeBody > * {
+  flex-shrink: 0;
+}
+.welcome .welcomeBody button.storage {
+  overflow-wrap: anywhere;
+}
+.settings:has(.dataFolder) {
+  width: min(540px, 92vw);
+}
