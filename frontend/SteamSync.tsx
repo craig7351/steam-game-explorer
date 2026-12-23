@@ -11,6 +11,11 @@ import type { Game } from "./model";
 import "./steamSync.css";
 
 type Update = {
+  mode?: string;
+  downloads?: boolean;
+  review?: number;
+  scanned?: number;
+  scanWarning?: string;
   id?: string;
   running: boolean;
   stage: string;
@@ -32,15 +37,16 @@ type Update = {
   extra?: number;
   withdrawn?: number;
   familyUpdated?: boolean;
-  familyPending?: boolean;
   owned?: number;
   finished?: number;
 };
 
 export function SteamSync({
+  review,
   refresh,
   ref,
 }: {
+  review: () => void;
   ref: Ref<(request: FamilyRequest) => void>;
   refresh: (rows: Game[]) => void;
 }) {
@@ -129,10 +135,8 @@ export function SteamSync({
       fail("");
       poll = next.running;
       if (!next.running) pause(false);
-      if (
-        sessionStorage.getItem("ge.justStarted") ||
-        (next.paused && seq === 1)
-      ) {
+      const justStarted = sessionStorage.getItem("ge.justStarted");
+      if (justStarted || (next.paused && seq === 1)) {
         show(true);
         sessionStorage.removeItem("ge.justStarted");
       }
@@ -146,7 +150,7 @@ export function SteamSync({
         ((next.running &&
           next.total !== undefined &&
           revision.current !== version) ||
-          (!next.running && (last.current || seq > 1)))
+          (!next.running && (justStarted || last.current || seq > 1)))
       ) {
         const response = await fetch("/api/games", { cache: "no-store" });
         if (!response.ok) throw Error("請重新開啟遊戲庫以載入最新資料");
@@ -183,7 +187,16 @@ export function SteamSync({
     };
   }, []);
   useEffect(() => {
-    if (!open || busy || job?.warning || error || job?.added) return;
+    if (
+      !open ||
+      busy ||
+      job?.warning ||
+      job?.review ||
+      job?.scanWarning ||
+      error ||
+      job?.added
+    )
+      return;
     const id = window.setTimeout(() => show(false), 6500);
     return () => clearTimeout(id);
   }, [open, busy, job, error]);
@@ -198,20 +211,7 @@ export function SteamSync({
         title={["同步 Steam 遊戲庫", date && "上次同步 " + date]
           .filter(Boolean)
           .join("\n")}
-        onClick={() =>
-          busy
-            ? show(true)
-            : check(
-                true,
-                (
-                  job?.paused
-                    ? job.familyPending
-                    : localStorage.getItem("ge.family") === "true"
-                )
-                  ? { online: true }
-                  : undefined,
-              )
-        }
+        onClick={() => (busy ? show(true) : check(true))}
       >
         <RefreshCw className={busy ? "syncSpin" : ""} />
         <span>{busy ? "同步中" : "同步"}</span>
@@ -226,7 +226,7 @@ export function SteamSync({
             ) : (
               <CheckCircle2 className="syncOk" />
             )}
-            <b>{error || (sending ? "連線至 Steam…" : job?.stage)}</b>
+            <b>{error || (sending ? "準備同步…" : job?.stage)}</b>
             <button aria-label="收起同步進度" onClick={() => show(false)}>
               <X />
             </button>
@@ -237,12 +237,7 @@ export function SteamSync({
             </button>
           )}
           {job?.paused && !busy && (
-            <button
-              className="pauseDownload"
-              onClick={() =>
-                check(true, job.familyPending ? { online: true } : undefined)
-              }
-            >
+            <button className="pauseDownload" onClick={() => check(true)}>
               繼續同步
             </button>
           )}
@@ -260,10 +255,31 @@ export function SteamSync({
           )}
           {!sending && job?.owned !== undefined && (
             <>
-              <p>
-                個人庫 {job.owned} 款 ·{" "}
-                {job.family ? "親友快照 " + job.family : "未套用親友快照"}
-              </p>
+              {job.mode !== "local" && (
+                <p>
+                  個人庫 {job.owned} 款 ·{" "}
+                  {job.family ? "親友快照 " + job.family : "未套用親友快照"}
+                </p>
+              )}
+              {job.scanned !== undefined && (
+                <>
+                  <p>
+                    本機掃描 {job.scanned} 款 · 待確認 {job.review || 0} 款
+                  </p>
+                  {!busy && (
+                    <button
+                      className="pauseDownload"
+                      onClick={() => {
+                        show(false);
+                        review();
+                      }}
+                    >
+                      檢查本機遊戲
+                    </button>
+                  )}
+                </>
+              )}
+              {job.scanWarning && <small>{job.scanWarning}</small>}
               {!!job.family && (
                 <p>
                   {job.familyUpdated ? "已更新" : "沿用快照"} · 共享{" "}
@@ -275,9 +291,11 @@ export function SteamSync({
               <p>
                 新增 {job.added || 0} 款
                 {job.resumed ? " · 接續 " + job.resumed + " 款" : ""} ·{" "}
-                {busy && job.aiCount
-                  ? "AI 處理中 " + job.aiCount + " 款"
-                  : "AI 完成 " + (job.analyzed || 0) + " 款"}
+                {job.downloads === false
+                  ? "離線同步"
+                  : busy && job.aiCount
+                    ? "AI 處理中 " + job.aiCount + " 款"
+                    : "AI 完成 " + (job.analyzed || 0) + " 款"}
               </p>
               {!!job.names?.length && (
                 <ul>

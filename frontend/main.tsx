@@ -405,7 +405,13 @@ function Sidebar({
         </select>
       </Section>
       <Section name="遊戲來源">
-        {radios("source", ["全部來源", "個人遊戲庫", "僅親友新增", "兩者都有"])}
+        {radios("source", [
+          "全部來源",
+          "個人遊戲庫",
+          "僅親友新增",
+          "兩者都有",
+          "本機推測",
+        ])}
       </Section>
       <Section name="遊玩時間">
         {radios("time", [
@@ -674,7 +680,11 @@ function Preview({
           </div>
         </>
       ) : (
-        <p>沒有可預覽的圖片</p>
+        <p>
+          {!g.personal && !g.family
+            ? "尚無預覽。可在「設定 → 本機掃描」開啟商店資料下載後同步。"
+            : "沒有可預覽的圖片"}
+        </p>
       )}
       <div className="line title">
         <h2>{g.name}</h2>
@@ -717,7 +727,17 @@ function Preview({
           [
             <Users />,
             "遊戲來源",
-            g.personal ? (g.family ? "個人與親友" : "個人遊戲庫") : "親友共享",
+            g.personal
+              ? g.family
+                ? "個人與親友"
+                : "個人遊戲庫"
+              : g.family
+                ? "親友共享"
+                : g.hint === "personal_only_hint"
+                  ? "本機推測 · 可能僅個人"
+                  : g.hint === "family_possible"
+                    ? "本機推測 · 可能共享"
+                    : "本機匯入 · 來源未確認",
           ],
           [<Clock3 />, "遊玩時間", play(g)],
           [<CalendarDays />, "發售年份", g.year || "未知"],
@@ -774,6 +794,7 @@ function App({
 }) {
   const [f, change] = useState(defaults);
   const familySync = useRef<((request: FamilyRequest) => void) | null>(null);
+  const [reviewTab, setReviewTab] = useState(false);
   const [settings, openSettings] = useState(false);
   const [prefs, savePrefs] = useLocal("ge.previewPrefs", previewDefaults);
   const [traits, saveTraits] = useLocal<Traits>("ge.traits", {});
@@ -1198,7 +1219,14 @@ function App({
             <Sparkles />
             <span>推薦</span>
           </button>
-          <SteamSync refresh={refreshGames} ref={familySync} />
+          <SteamSync
+            review={() => {
+              setReviewTab(true);
+              openSettings(true);
+            }}
+            refresh={refreshGames}
+            ref={familySync}
+          />
           <button
             className="prefsButton"
             title="設定"
@@ -1206,6 +1234,7 @@ function App({
             onClick={() => {
               cancel();
               activate(null);
+              setReviewTab(false);
               openSettings(true);
             }}
           >
@@ -1491,6 +1520,10 @@ function App({
                               <img
                                 decoding="async"
                                 src={game.images.cover0}
+                                onError={(e) => {
+                                  e.currentTarget.style.visibility = "hidden";
+                                }}
+                                key={game.images.cover0}
                                 alt=""
                               />
                             ) : (
@@ -1618,6 +1651,8 @@ function App({
       {settings && (
         <Modal close={() => openSettings(false)}>
           <PreferencesDialog
+            reviewTab={reviewTab}
+            refresh={refreshGames}
             startFamily={(request) => {
               openSettings(false);
               familySync.current?.(request);

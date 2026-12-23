@@ -251,6 +251,15 @@ p {
   color: #b3b2c7;
   line-height: 1.9;
 }
+.intro p strong {
+  display: block;
+  color: var(--mint);
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.intro p strong + br {
+  display: none;
+}
 .intro p {
   font-size: 18px;
   color: #cbc9de;

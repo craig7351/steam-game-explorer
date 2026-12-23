@@ -12,6 +12,7 @@ import durations
 import ai_api
 import steam_update
 import onboarding
+import local_catalog
 import preferences
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -23,6 +24,7 @@ DIST = ROOT / "frontend" / "dist"
 DATA = ROOT / "data"
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(onboarding.router)
+app.include_router(local_catalog.router)
 app.include_router(personal.router)
 app.include_router(ai_api.router)
 app.include_router(steam_update.router)
@@ -88,13 +90,25 @@ def games():
                 r"cache/\d+/(cover|header|shot)_\d+\.webp", p
             ):
                 items[a]["images"][k + str(i)] = "/" + p
+        mode = db.execute(
+            "select mode,downloads from scan_options where id=1"
+        ).fetchone()
+        offline = mode and mode[0] == "local" and not mode[1]
         for a, url in db.execute(
             "select app,url from media where kind='hls' and seq=0"
         ):
-            if a in items and url.startswith(
-                "https://video.akamai.steamstatic.com/store_trailers/"
+            if (
+                not offline
+                and a in items
+                and url.startswith(
+                    "https://video.akamai.steamstatic.com/store_trailers/"
+                )
             ):
                 items[a]["trailer"] = url
+        for app, hint in db.execute("select app,hint from scan_items where present"):
+            if app in items:
+                items[app]["hint"] = hint
+                items[app]["images"].setdefault("cover0", f"/api/local/cover/{app}")
         return list(items.values())
 
 

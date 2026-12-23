@@ -6,7 +6,7 @@
     <title>Game Explorer｜今晚玩哪款？你的 Steam 遊戲庫管理工具</title>
     <meta
       name="description"
-      content="用好評率、評論數和標籤篩選 Steam 遊戲，滑過封面就能看影片。繁體中文 Windows 桌面程式，遊戲庫保存在本機。"
+      content="免登入 Steam、免申請 API Key，直接掃描本機遊戲庫。讀不到清單時可選用金鑰。繁體中文 Windows 桌面程式，遊戲庫保存在本機。"
     />
     <link
       rel="canonical"
@@ -17,7 +17,7 @@
     <meta property="og:title" content="Game Explorer｜今晚玩哪款？" />
     <meta
       property="og:description"
-      content="在自己的 Steam 遊戲庫裡，找出下一款想玩的遊戲。"
+      content="免登入 Steam、免申請 API Key，從本機遊戲庫找出下一款想玩的遊戲。"
     />
     <meta property="og:type" content="website" />
     <meta
@@ -104,8 +104,9 @@
           <div class="eyebrow"><b></b> STEAM 遊戲庫管理工具</div>
           <h1>遊戲買了這麼多，<br /><em>今晚玩哪款？</em></h1>
           <p>
-            用好評率、評論數和標籤縮小範圍，滑過封面就能看預告。<br />從自己的
-            Steam 遊戲庫，挑出下一款想玩的遊戲。
+            <strong>不用登入 Steam，也不用申請 API Key。</strong><br />
+            直接掃描電腦上的遊戲庫。開啟商店資料下載，就能依好評率篩選、滑過封面看預告。掃描不到時，也可選用
+            API Key。
           </p>
           <div class="actions">
             <a
@@ -113,15 +114,15 @@
               href="https://github.com/craig7351/steam-game-explorer/releases/latest/download/GameExplorer.exe"
               ><svg aria-hidden="true"><use href="#win" /></svg>下載 Windows
               版</a
-            ><button class="outline" data-time="0">
-              <svg aria-hidden="true"><use href="#play" /></svg>觀看 79 秒示範
+            ><button class="outline" data-time="42">
+              <svg aria-hidden="true"><use href="#play" /></svg>看篩選與預覽
             </button>
           </div>
           <div class="meta">
             Windows 10 / 11 x64 <span>·</span> 繁體中文 <span>·</span>
             <a
               href="https://github.com/craig7351/steam-game-explorer/releases/latest"
-              >最新正式版</a
+              >下載與更新記錄</a
             >
           </div>
         </div>
@@ -178,9 +179,10 @@
       <section id="start" class="block setup">
         <div>
           <div class="kicker">快速上手</div>
-          <h2>第一次使用，<br />從自己的帳號開始</h2>
+          <h2>第一次使用，<br />從本機掃描開始</h2>
           <button class="link" data-time="0">
-            <svg aria-hidden="true"><use href="#play" /></svg>跟著影片設定
+            <svg aria-hidden="true"><use href="#play" /></svg>選用 API Key
+            的設定示範
           </button>
         </div>
         <ol>
@@ -194,23 +196,17 @@
             </p>
           </li>
           <li>
-            <h3>連接 Steam 遊戲庫</h3>
+            <h3>選「純本機掃描」</h3>
             <p>
-              在
-              <a href="https://store.steampowered.com/account/"
-                >Steam 帳戶資訊</a
-              >找到 17 位 Steam ID，搭配自己的
-              <a href="https://steamcommunity.com/dev/apikey"
-                >Steam Web API Key</a
-              >
-              驗證。只在桌面程式內填寫，無須提供密碼。
+              只要 Steam
+              在這台電腦上載入過遊戲庫，就能試著讀取清單和封面。預設可離線同步。勾選下載介紹、評價和預覽媒體也不需要金鑰。
             </p>
           </li>
           <li>
-            <h3>選好資料夾，開始同步</h3>
+            <h3>確認清單，按「開始同步」</h3>
             <p>
-              確認遊戲數量後就能開始。同步期間可先瀏覽，也能暫停後接續。日後按「同步」就能更新。加入
-              Steam 親友群組的玩家也能在設定中開啟親友同步。
+              之後按「同步」就能重新掃描。在「設定 →
+              本機掃描」加入、忽略或還原待確認的遊戲。程式會記住你的選擇。
             </p>
           </li>
         </ol>
@@ -219,12 +215,26 @@
         <div class="kicker">常見問題</div>
         <h2>下載前，你可能想知道</h2>
         <details>
-          <summary>資料和 API Key 存在哪裡？</summary>
+          <summary>掃描不到遊戲，或清單不完整怎麼辦？</summary>
           <p>
-            遊戲庫、圖片、收藏和筆記保存在你的電腦。Steam ID 與金鑰以明文存在
-            <code>%LOCALAPPDATA%\\GameExplorerPublic\\.env</code
-            >。請勿分享這個檔案、個人資料夾或備份。同步和影片播放會連線至 Steam
-            的服務。
+            先開啟 Steam 客戶端，等遊戲庫載入後再試。若仍讀不到，可選「本機 +
+            API Key」，用
+            <a href="https://store.steampowered.com/account/">SteamID64</a>
+            和自己的
+            <a href="https://steamcommunity.com/dev/apikey"
+              >Steam Web API Key</a
+            >
+            查詢個人遊戲與遊玩時間。即使沒有本機快取，也能查詢個人清單。
+          </p>
+        </details>
+        <details>
+          <summary>資料存在哪裡？會需要 Steam 密碼嗎？</summary>
+          <p>
+            不用在 Game Explorer 登入
+            Steam。遊戲庫、圖片、收藏和筆記保存在你的電腦。只有選用 API 時才需要
+            Steam ID 和金鑰，兩者以明文存在
+            <code>%LOCALAPPDATA%\GameExplorerPublic\.env</code
+            >。請勿分享這個檔案、個人資料夾或備份。
           </p>
         </details>
         <details>
@@ -239,15 +249,16 @@
         <details>
           <summary>可以離線用嗎？會下載整套遊戲嗎？</summary>
           <p>
-            程式只同步清單、商店資訊和圖片，不會安裝遊戲。已快取的資訊可離線瀏覽，更新資料及播放預告片需要網路。
+            程式不會安裝遊戲。純本機掃描和瀏覽快取都能離線使用。查詢
+            API、下載商店資料和播放預告片需要網路。
           </p>
         </details>
         <details>
-          <summary>為什麼遊戲數量和 Steam 不一樣？</summary>
+          <summary>親友共享的遊戲也能掃描嗎？</summary>
           <p>
-            Steam 的個人清單可能不含親友遊戲。請到「設定 →
-            親友遊戲庫」按「立即同步個人與親友庫」，在 Steam
-            官方視窗登入本人帳號。勾選一併更新後，日後按一次「同步」就能更新兩份清單。只匯入「包含的遊戲」，不含免費和排除項目。
+            本機快取可能包含親友共享、其他帳號或已過期的遊戲。可用「本機推測」篩選並檢查清單。API
+            只能協助核對個人庫，無法確認親友的即時授權。若有同帳號先前保存的親友快照，可在
+            API 模式下匯入。實際可玩的遊戲以 Steam 為準。
           </p>
         </details>
         <details>
@@ -277,7 +288,7 @@
           版</a
         ><a
           href="https://github.com/craig7351/steam-game-explorer/releases/latest"
-          >版本說明與其他檔案 <svg aria-hidden="true"><use href="#up" /></svg
+          >更新記錄與其他檔案 <svg aria-hidden="true"><use href="#up" /></svg
         ></a>
       </section>
     </main>

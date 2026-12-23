@@ -138,7 +138,9 @@ export function Account({
           store(result);
           id(result.sid);
           secret("");
-          tell("已儲存至 .env，下次同步會使用新設定。");
+          tell(
+            "已儲存至 .env。若使用純本機模式，請至「本機掃描」切換至 API 模式。",
+          );
         } else
           tell(
             "Steam 驗證成功，個人庫 " + result.count + " 款。尚未寫入變更。",
@@ -223,7 +225,8 @@ export function Account({
               />
             </label>
             <small>
-              直接讀寫 Windows 使用者目錄中的 .env。原金鑰不會傳回畫面。測試連線會向 Steam
+              直接讀寫 Windows 使用者目錄中的
+              .env。原金鑰不會傳回畫面。測試連線會向 Steam
               查詢個人庫，不會儲存或同步。
             </small>
             <footer>

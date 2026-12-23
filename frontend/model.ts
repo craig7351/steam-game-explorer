@@ -11,6 +11,7 @@ export type Game = {
   name: string;
   title: string | null;
   alias: string | null;
+  hint?: string | null;
   personal: number;
   family: number;
   description: string | null;
@@ -95,7 +96,8 @@ export function selectGames(
   return ordered(games, f.sort).filter((g) => {
     if (
       (f.source === "個人遊戲庫" && !g.personal) ||
-      (f.source === "僅親友新增" && g.personal) ||
+      (f.source === "僅親友新增" && (!g.family || g.personal)) ||
+      (f.source === "本機推測" && (g.personal || g.family)) ||
       (f.source === "兩者都有" && !(g.personal && g.family))
     )
       return false;

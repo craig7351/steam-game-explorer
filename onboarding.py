@@ -11,6 +11,8 @@ from fastapi import APIRouter, Depends, HTTPException
 import ai_api
 import ai_queue
 import library
+import local_catalog
+from typing import Literal
 import personal
 import preferences
 import steam_update
@@ -54,10 +56,13 @@ def configure(profile, install):
 def status():
     with closing(sync.connect()) as db:
         count = db.execute("select count(*) from games where active").fetchone()[0]
-    account = preferences.account()
+    configured = local_catalog.options()["mode"] != "legacy"
+    account = {} if configured else preferences.account()
     other = INSTALL / "GameExplorerData"
     return {
-        "ready": bool(count or (account["sid"] and account["configured"])),
+        "ready": bool(
+            configured or count or (account["sid"] and account["configured"])
+        ),
         "path": str(sync.DATA),
         "alternate": str(other / "data")
         if INSTALL != PROFILE and not other.exists()
@@ -68,6 +73,9 @@ def status():
 
 
 class Setup(preferences.Steam):
+    sid: str = ""
+    mode: Literal["legacy", "api", "local"] = "legacy"
+    downloads: bool = False
     alternate: bool = False
     auto: bool = False
     provider: str = "codex"
@@ -86,8 +94,11 @@ def setup(request: Setup):
             ai_api.validate(choice)
         sid = request.sid.strip()
         key = request.key.get_secret_value().strip()
-        library.validate(sid, key)
-        stats, rows = library.owned(sid, key)
+        if request.mode == "local":
+            snapshot = local_catalog.read()
+        else:
+            library.validate(sid, key)
+            snapshot = library.owned(sid, key)
         if request.alternate:
             if not status()["alternate"]:
                 raise HTTPException(409, "資料夾已存在，請改用預設位置。")
@@ -102,5 +113,8 @@ def setup(request: Setup):
             except OSError:
                 storage(previous)
                 raise HTTPException(400, "無法建立資料夾，請改用預設位置。") from None
-        library.save_config(sid, key)
-        return steam_update.launch(choice, (stats, rows))
+        if request.mode != "local":
+            library.save_config(sid, key)
+        if request.mode != "legacy":
+            local_catalog.configure(request.mode, request.downloads)
+        return steam_update.launch(choice, snapshot)

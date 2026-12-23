@@ -35,7 +35,7 @@ KEYS = {
     "ge.volume",
 }
 TABLES = {
-    "main": ("games", "store", "reviews", "tags", "game_tags", "media", "sync_tasks"),
+    "main": ("games", "store", "reviews", "tags", "game_tags", "media", "sync_tasks", "scan_options", "scan_items"),
     "private": ("records", "collections", "members"),
     "ai": ("analyses", "control", "queue", "runs"),
 }
@@ -355,6 +355,8 @@ def load(db, path, restore_steam):
         reject("此備份沒有包含 Steam 設定，請取消勾選。")
     preferences(payload["settings.json"])
     for table in tables():
+        if table in {"main.scan_options","main.scan_items"}:
+            payload.setdefault(table+".json", {"columns":columns(db,table),"rows":[]})
         block = payload[table + ".json"]
         cols = columns(db, table)
         if (

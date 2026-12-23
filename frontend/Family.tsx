@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Users, FolderOpen, RefreshCw } from "lucide-react";
-export type FamilyRequest = { online: true } | { online: false; data: object };
+import { Users, FolderOpen } from "lucide-react";
+export type FamilyRequest = { data: object };
 type Info = {
-  desktop: boolean;
+  local?: boolean;
   configured: boolean;
   date: string | null;
   count: number;
@@ -10,9 +10,6 @@ type Info = {
 export function Family({ start }: { start: (request: FamilyRequest) => void }) {
   const [info, setInfo] = useState<Info>();
   const [error, setError] = useState("");
-  const [auto, setAuto] = useState(
-    () => localStorage.getItem("ge.family") === "true",
-  );
   const [file, setFile] = useState<{
     included: number;
     date: string;
@@ -25,9 +22,8 @@ export function Family({ start }: { start: (request: FamilyRequest) => void }) {
         return r.json();
       })
       .then(setInfo)
-      .catch(() => setError("無法載入親友資料，請確認程式版本。"));
+      .catch(() => setError("無法載入親友資料，請重試。"));
   }, []);
-  const online = info?.desktop && info.configured;
   return (
     <div className="familyPanel">
       <h3>
@@ -42,41 +38,15 @@ export function Family({ start }: { start: (request: FamilyRequest) => void }) {
             <strong>{info.count.toLocaleString()} 款共享遊戲</strong>
             <span>{info.date}</span>
           </>
+        ) : info.local ? (
+          "目前使用純本機掃描"
         ) : (
-          "尚未匯入親友遊戲"
+          "尚未匯入親友快照"
         )}
       </div>
       <small>
-        {!info
-          ? ""
-          : !info.configured
-            ? "請先在「Steam 帳號」儲存並驗證個人帳號。"
-            : !info.desktop
-              ? "請開啟 Windows 桌面版進行線上同步，或在下方匯入快照。"
-              : "首次使用請在彈出的 Steam 官方頁面登入本人帳號。程式只讀取「包含的遊戲」，請等視窗自動關閉。關閉視窗可取消。"}
-      </small>
-      <label>
-        按頂端「同步」時一併更新親友庫
-        <input
-          type="checkbox"
-          disabled={!online}
-          checked={auto && !!online}
-          onChange={(e) => {
-            setAuto(e.target.checked);
-            localStorage.setItem("ge.family", String(e.target.checked));
-          }}
-        />
-      </label>
-      <button
-        className="primary"
-        disabled={!online}
-        onClick={() => start({ online: true })}
-      >
-        <RefreshCw />
-        立即同步個人與親友庫
-      </button>
-      <small>
-        清單不完整時保留舊資料。已退出共享的遊戲會從親友庫移除，個人擁有的遊戲、收藏與筆記都會保留。
+        純本機掃描會找出可能共享的遊戲，不需登入 Steam。到「設定 →
+        本機掃描」檢查候選項目。快取無法確認即時授權或區分雙方都擁有的遊戲。
       </small>
       <h3>
         <FolderOpen />
@@ -84,7 +54,12 @@ export function Family({ start }: { start: (request: FamilyRequest) => void }) {
       </h3>
       <small>
         選取同一個 Steam 帳號的 Game Explorer
-        快照（results/family.json）。匯入後會取代舊快照並同步個人庫。
+        快照（results/family.json）。匯入後會取代舊快照並同步個人庫。快照只反映儲存當時的清單。
+        {info &&
+          !info.configured &&
+          (info.local
+            ? "請先在「本機掃描」切換至本機 + API Key。"
+            : "請先在「Steam 帳號」設定 Steam ID 和 API Key。")}
       </small>
       <input
         type="file"
@@ -114,10 +89,7 @@ export function Family({ start }: { start: (request: FamilyRequest) => void }) {
         }}
       />
       {file && (
-        <button
-          className="primary"
-          onClick={() => start({ online: false, data: file })}
-        >
+        <button className="primary" onClick={() => start({ data: file })}>
           匯入 {file.date} 的 {file.included} 款並同步
         </button>
       )}

@@ -1,4 +1,6 @@
 import { Family, type FamilyRequest } from "./Family";
+import { LocalScan } from "./LocalScan";
+import type { Game } from "./model";
 import { Account } from "./Account";
 import { useState } from "react";
 import { Settings2, Sparkles, Film, RotateCcw } from "lucide-react";
@@ -14,17 +16,21 @@ export const previewDefaults = {
 export type Preferences = typeof previewDefaults;
 
 export function Settings({
+  reviewTab,
+  refresh,
   prefs,
   job,
   apply,
   startFamily,
 }: {
+  reviewTab: boolean;
+  refresh: (rows: Game[]) => void;
   prefs: Preferences;
   startFamily: (request: FamilyRequest) => void;
   job?: Status;
   apply: (p: Preferences) => void;
 }) {
-  const [tab, page] = useState("一般");
+  const [tab, page] = useState(reviewTab ? "本機掃描" : "一般");
   const [busy, setBusy] = useState(false);
   const [draft, change] = useState(prefs);
   const [volume, setVolume] = useState(() =>
@@ -49,16 +55,18 @@ export function Settings({
         設定
       </h2>
       <div className="settingsTabs">
-        {["一般", "Steam 帳號", "親友遊戲庫", "備份與還原"].map((t) => (
-          <button
-            key={t}
-            aria-pressed={tab === t}
-            disabled={busy}
-            onClick={() => page(t)}
-          >
-            {t}
-          </button>
-        ))}
+        {["一般", "本機掃描", "Steam 帳號", "親友遊戲庫", "備份與還原"].map(
+          (t) => (
+            <button
+              key={t}
+              aria-pressed={tab === t}
+              disabled={busy}
+              onClick={() => page(t)}
+            >
+              {t}
+            </button>
+          ),
+        )}
       </div>
       {tab === "一般" ? (
         <form
@@ -172,6 +180,13 @@ export function Settings({
             </button>
           </footer>
         </form>
+      ) : tab === "本機掃描" ? (
+        <LocalScan
+          busy={busy}
+          setBusy={setBusy}
+          refresh={refresh}
+          account={() => page("Steam 帳號")}
+        />
       ) : tab === "親友遊戲庫" ? (
         <Family start={startFamily} />
       ) : (

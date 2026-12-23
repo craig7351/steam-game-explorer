@@ -23,7 +23,7 @@ export type SetupInfo = {
   count: number;
 };
 const steps = [
-  { name: "Steam 帳號", icon: ShieldCheck },
+  { name: "同步方式", icon: ShieldCheck },
   { name: "資料位置", icon: Database },
   { name: "AI 分析", icon: Sparkles },
   { name: "開始同步", icon: CloudDownload },
@@ -39,6 +39,10 @@ export function Welcome({
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [restore, backup] = useState(false);
+  const [local, setLocalMode] = useState(true);
+  const [downloads, setDownloads] = useState(false);
+  const [review, setReview] = useState(0);
+  const offline = local && !downloads;
   const [sid, id] = useState(""),
     [key, secret] = useState(""),
     [count, total] = useState(0),
@@ -61,13 +65,17 @@ export function Welcome({
   async function next() {
     if (busy) return;
     fail("");
+    if (step === 1 && offline) {
+      go(3);
+      return;
+    }
     if (step === 1 || step === 2) {
       go(step + 1);
       return;
     }
     if (
-      !/^\d{17}$/.test(sid.trim()) ||
-      !/^([A-Fa-f0-9]{32})$/.test(key.trim())
+      !local &&
+      (!/^\d{17}$/.test(sid.trim()) || !/^([A-Fa-f0-9]{32})$/.test(key.trim()))
     ) {
       fail("請輸入 17 位 Steam ID 和 32 位十六進位 API Key。");
       return;
@@ -75,7 +83,11 @@ export function Welcome({
     wait(true);
     try {
       const result = await fetch(
-        step === 0 ? "/api/settings/steam" : "/api/setup",
+        step === 0
+          ? local
+            ? "/api/local/preview"
+            : "/api/settings/steam"
+          : "/api/setup",
         {
           method: "POST",
           headers: {
@@ -83,10 +95,12 @@ export function Welcome({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            sid: sid.trim(),
-            key: key.trim(),
+            mode: local ? "local" : "api",
+            downloads,
+            sid: local ? "" : sid.trim(),
+            key: local ? "" : key.trim(),
             alternate,
-            auto,
+            auto: auto && !offline,
             provider,
             model: engine,
           }),
@@ -101,9 +115,10 @@ export function Welcome({
         );
       if (step === 0) {
         total(data.count);
+        setReview(data.review || 0);
         go(1);
       } else {
-        localStorage.setItem("ge.syncAI", String(auto));
+        localStorage.setItem("ge.syncAI", String(auto && !offline));
         localStorage.setItem("ge.model", model);
         sessionStorage.setItem("ge.justStarted", "1");
         secret("");
@@ -131,6 +146,7 @@ export function Welcome({
             {steps.map(({ icon: Icon, name }, i) => (
               <div
                 key={name}
+                hidden={offline && i === 2}
                 className={
                   !restore && step === i
                     ? "now"
@@ -172,66 +188,122 @@ export function Welcome({
               next();
             }}
           >
-            <div className="welcomeStep">首次設定　{step + 1} / 4</div>
+            <div className="welcomeStep">
+              首次設定　{offline && step === 3 ? 3 : step + 1} /{" "}
+              {offline ? 3 : 4}
+            </div>
             {step === 0 && (
               <>
                 <h1>連接你的 Steam 遊戲庫</h1>
-                <p>
-                  使用自己的 Steam Web API Key 讀取遊戲清單與遊玩時間。無需提供
-                  Steam 密碼。
-                </p>
-                <label>
-                  Steam ID{" "}
-                  <input
-                    inputMode="numeric"
+                <div className="modeSwitch">
+                  <button
+                    type="button"
+                    aria-pressed={local}
                     disabled={busy}
-                    required
-                    autoComplete="off"
-                    placeholder="17 位數的 SteamID64"
-                    value={sid}
-                    onChange={(e) => id(e.target.value.trim())}
-                  />
-                </label>
-                <label>
-                  Steam Web API Key
-                  <input
-                    type="password"
+                    onClick={() => {
+                      setLocalMode(true);
+                      fail("");
+                      secret("");
+                    }}
+                  >
+                    純本機掃描
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!local}
                     disabled={busy}
-                    required
-                    autoComplete="new-password"
-                    spellCheck={false}
-                    placeholder="32 位英數字金鑰"
-                    value={key}
-                    onChange={(e) => secret(e.target.value.trim())}
-                  />
-                </label>
-                <div className="helpLinks">
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href="https://store.steampowered.com/account/"
+                    onClick={() => {
+                      setLocalMode(false);
+                      fail("");
+                    }}
                   >
-                    查看帳戶資訊 <ExternalLink />
-                  </a>
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href="https://steamcommunity.com/dev/apikey"
-                  >
-                    取得 API Key <ExternalLink />
-                  </a>
+                    本機 + API Key
+                  </button>
                 </div>
-                <small>
-                  驗證只向 Steam 查詢。開始同步後，帳號與金鑰才會存入目前
-                  Windows 使用者目錄中的 .env 明文檔案，請勿分享。
-                </small>
+                {local ? (
+                  <>
+                    <p>
+                      從這台電腦的 Steam
+                      快取讀取遊戲和封面，不用登入或提供金鑰。共用電腦可能包含其他帳號的遊戲，掃描結果不代表目前擁有的授權。
+                    </p>
+                    <label className="autoChoice">
+                      <input
+                        type="checkbox"
+                        checked={downloads}
+                        onChange={(e) => setDownloads(e.target.checked)}
+                      />
+                      連線下載商店介紹、評價與預覽媒體
+                    </label>
+                    <small>
+                      {downloads
+                        ? "同步時會將遊戲 AppID 傳給 Steam 公開商店服務，無需 API Key。"
+                        : "預設離線同步。之後可在設定開啟商店資料下載。"}{" "}
+                      疑似遊戲會放在「待確認」，由你決定是否加入。
+                    </small>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      同時掃描本機快取，使用自己的 Steam Web API Key
+                      讀取遊戲清單與遊玩時間。無需提供 Steam 密碼。
+                    </p>
+                    <label>
+                      Steam ID{" "}
+                      <input
+                        inputMode="numeric"
+                        disabled={busy}
+                        required
+                        autoComplete="off"
+                        placeholder="17 位數的 SteamID64"
+                        value={sid}
+                        onChange={(e) => id(e.target.value.trim())}
+                      />
+                    </label>
+                    <label>
+                      Steam Web API Key
+                      <input
+                        type="password"
+                        disabled={busy}
+                        required
+                        autoComplete="new-password"
+                        spellCheck={false}
+                        placeholder="32 位英數字金鑰"
+                        value={key}
+                        onChange={(e) => secret(e.target.value.trim())}
+                      />
+                    </label>
+                    <div className="helpLinks">
+                      <a
+                        target="_blank"
+                        rel="noreferrer"
+                        href="https://store.steampowered.com/account/"
+                      >
+                        查看帳戶資訊 <ExternalLink />
+                      </a>
+                      <a
+                        target="_blank"
+                        rel="noreferrer"
+                        href="https://steamcommunity.com/dev/apikey"
+                      >
+                        取得 API Key <ExternalLink />
+                      </a>
+                    </div>
+                    <small>
+                      驗證只向 Steam 查詢。開始同步後，帳號與金鑰才會存入目前
+                      Windows 使用者目錄中的 .env 明文檔案，請勿分享。
+                    </small>
+                  </>
+                )}
               </>
             )}
             {step === 1 && (
               <>
                 <h1>找到 {count.toLocaleString()} 款遊戲</h1>
+                {local && (
+                  <small>另有 {review} 款待確認，掃描完成後可逐一檢查。</small>
+                )}
                 <p>
-                  {count
+                  {count || local
                     ? "選擇遊戲庫資料庫、圖片快取與備份的位置。遊戲本體不會被下載。"
                     : "Steam 回傳空清單。你仍可建立遊戲庫，稍後再按同步。"}
                 </p>
@@ -296,16 +368,22 @@ export function Welcome({
                 <h1>準備建立遊戲庫</h1>
                 <p>同步期間可先瀏覽已下載的遊戲，或暫停後再繼續。</p>
                 <div className="setupSummary">
-                  <b>個人遊戲庫</b>
+                  <b>{local ? "本機候選" : "API 個人遊戲庫"}</b>
                   {count.toLocaleString()} 款<b>儲存位置</b>
                   <span>{path}</span>
-                  <b>自動 AI 分析</b>
-                  {auto ? engine : "關閉"}
+                  <b>商店資料下載</b>
+                  {offline ? "關閉" : "開啟"}
+                  {!offline && (
+                    <>
+                      <b>自動 AI 分析</b>
+                      {auto ? engine : "關閉"}
+                    </>
+                  )}
                 </div>
                 <small>
-                  Steam
-                  個人清單未必包含親友分享的遊戲。商店介紹、評論與媒體可用性依
-                  Steam 回應而定。
+                  {local
+                    ? "本機來源為推測值。可在「設定 → 本機掃描」調整清單。"
+                    : "同步時另比對本機快取。親友來源需從親友快照確認。"}
                 </small>
               </>
             )}
@@ -317,7 +395,7 @@ export function Welcome({
                   disabled={busy}
                   onClick={() => {
                     fail("");
-                    go(step - 1);
+                    go(offline && step === 3 ? 1 : step - 1);
                   }}
                 >
                   上一步
@@ -331,9 +409,13 @@ export function Welcome({
                 }
               >
                 {busy
-                  ? "正在連線…"
+                  ? local
+                    ? "正在掃描…"
+                    : "正在連線…"
                   : step === 0
-                    ? "驗證遊戲庫"
+                    ? local
+                      ? "掃描本機遊戲庫"
+                      : "驗證遊戲庫"
                     : step === 3
                       ? "開始同步"
                       : "下一步"}

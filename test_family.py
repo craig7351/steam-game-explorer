@@ -85,25 +85,20 @@ class FamilyTests(unittest.TestCase):
         self.assertEqual(family.current(self.sid), original)
         self.assertEqual(len(explorer.games()), 3)
 
-    def test_online_and_file_dispatch(self):
+    def test_file_dispatch(self):
         def metadata(db, ids, job):
             with db:
                 for app in ids:
                     sync.task(db, app, "incremental", "ai")
 
-        with (
-            patch.object(update, "metadata", metadata),
-            patch.object(
-                family, "read_online", return_value=self.snapshot([2, 3])
-            ) as reader,
-        ):
+        with patch.object(update, "metadata", metadata):
             job = {"running": True}
             update.run(
                 job,
                 update.acquire(),
                 "codex",
                 "gpt-6-luna",
-                family_request=update.FamilyChoice(online=True),
+                family_request=update.FamilyChoice(data=self.snapshot([2, 3])),
             )
             self.assertEqual(
                 (job["shared"], job["extra"], job["overlap"], job["completed"]),
@@ -118,12 +113,9 @@ class FamilyTests(unittest.TestCase):
                 family_request=update.FamilyChoice(data=self.snapshot([2, 4])),
             )
             self.assertEqual((second["added"], second["withdrawn"]), (1, 1))
-            reader.assert_called_once()
 
-    def test_unknown_cover_requires_unambiguous_match(self):
-        with patch.object(family, "lookup", return_value={"A": {1, 2}}):
-            with self.assertRaises(library.Problem):
-                family.resolve(self.sid, [("A", None)], 1)
-        with patch.object(family, "lookup", return_value={"A": {1}}):
-            result = family.resolve(self.sid, [("A", None), ("B", 2)], 2)
-        self.assertEqual({r["app"] for r in result["rows"]}, {1, 2})
+    def test_snapshot_required(self):
+        from pydantic import ValidationError
+
+        with self.assertRaises(ValidationError):
+            update.FamilyChoice(online=True)

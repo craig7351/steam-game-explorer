@@ -29,6 +29,10 @@ def initialize():
     db = connect()
     db.executescript("""
     pragma journal_mode=WAL;
+    create table if not exists scan_options(id integer primary key check(id=1),
+      mode text check(mode in ('local','api')),downloads integer);
+    create table if not exists scan_items(app integer primary key,name text,reason text,
+      hint text,decision text,played integer,present integer,minutes integer);
     create table if not exists games(app integer primary key,name text,personal_name text,
       personal integer,family integer,minutes integer,active integer default 1);
     create table if not exists store(app integer primary key references games, title text,description text,

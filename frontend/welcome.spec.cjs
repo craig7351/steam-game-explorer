@@ -4,6 +4,7 @@ test("first run, verify, pause and resume without AI", async ({ page }) => {
   const setup = page.locator(".welcome");
   await expect(setup).toBeVisible();
   await page.screenshot({ path: "../results/welcome.png" });
+  await setup.getByText("本機 + API Key").click();
   await setup.locator("input").first().fill("1".repeat(17));
   await setup.locator('input[type="password"]').fill("a".repeat(32));
   await setup.locator(".primary").click();
@@ -24,7 +25,7 @@ test("first run, verify, pause and resume without AI", async ({ page }) => {
   const settings = async () => {
     await page.getByRole("button", { name: "設定", exact: true }).click();
     await page.getByRole("button", { name: "親友遊戲庫", exact: true }).click();
-    await expect(page.getByText("立即同步個人與親友庫")).toBeEnabled();
+    await expect(page.getByLabel("選擇親友快照")).toBeEnabled();
   };
   const report = page.locator(".syncReport");
   await settings();
@@ -53,15 +54,15 @@ test("first run, verify, pause and resume without AI", async ({ page }) => {
   await expect(page.locator(".count")).toHaveText("61");
   await settings();
   await expect(page.locator(".familyInfo")).toContainText("2 款共享遊戲");
-  await page.getByLabel(/一併更新親友庫/).check();
+  await expect(page.locator(".familyPanel input")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await page.getByLabel("同步 Steam 遊戲庫", { exact: true }).click();
-  await expect(report).toContainText("退出共享 1 款");
-  await expect(report).toContainText("同步完成");
+  await expect(report).toContainText("沿用快照");
+  await expect(report).toContainText("遊戲庫已是最新狀態");
   await page.getByText("僅親友新增", { exact: true }).click();
   await expect(page.locator(".count")).toHaveText("1");
   await expect(page.locator(".card").first()).toHaveAttribute(
     "title",
-    /Demo 62/,
+    /Demo 61/,
   );
 });

@@ -144,21 +144,31 @@ def slow_batch(db, ids, job):
 
 with tempfile.TemporaryDirectory() as folder:
     home = Path(folder)
-    fresh = "--fresh" in sys.argv
+    local = "--local" in sys.argv
+    fresh = "--fresh" in sys.argv or local
     explorer.initialize(home, home / "install")
+    update.local_catalog.steam_root = lambda: home
+    update.local_catalog.read = lambda: []
+    if local:
+        update.local_catalog.read = lambda: [
+            dict(
+                app=i,
+                name="Sample " + str(i),
+                review="package_zero_only" if i > 1 else None,
+                hint="family_possible",
+                played=False,
+            )
+            for i in (1, 2, 3)
+        ]
+        cache = home / "appcache/librarycache/1"
+        cache.mkdir(parents=True)
+        Image.new("RGB", (300, 450), "navy").save(cache / "library_600x900.jpg")
     if fresh:
         update.library.owned = lambda *args: (
             {"unique": 60},
             [{"app": i + 1, "name": f"Demo {i + 1}", "minutes": 0} for i in range(60)],
         )
         update.metadata = slow_batch
-        update.family.desktop = True
-        update.family.read_online = lambda sid, progress: dict(
-            account=update.family.account(sid),
-            date="2026-12-23",
-            included=2,
-            rows=[dict(app=1, name="Demo 1"), dict(app=62, name="Demo 62")],
-        )
     else:
         seed(home)
         update.library.owned = lambda *args: ({"unique": 1}, [])
@@ -172,5 +182,8 @@ with tempfile.TemporaryDirectory() as folder:
         )
     ]
     uvicorn.run(
-        explorer.app, host="127.0.0.1", port=18764 if fresh else 18765, access_log=False
+        explorer.app,
+        host="127.0.0.1",
+        port=18763 if local else 18764 if fresh else 18765,
+        access_log=False,
     )

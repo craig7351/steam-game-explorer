@@ -15,6 +15,7 @@ import ai_api
 import ai_queue
 import cache_images
 import library
+import local_catalog
 import family
 import supplement
 import sync
@@ -41,22 +42,46 @@ def acquire():
     return handle
 
 
+journal_lock = threading.Lock()
+
+
+def read_job():
+    with journal_lock:
+        return json.loads((sync.DATA / "update.json").read_text("utf8"))
+
+
 def save(job, stage, **changes):
     job.update(stage=stage, **changes)
-    library.write(sync.DATA / "update.json", json.dumps(job, ensure_ascii=False))
+    with journal_lock:
+        for retry in range(4):
+            try:
+                library.write(
+                    sync.DATA / "update.json", json.dumps(job, ensure_ascii=False)
+                )
+                break
+            except PermissionError:
+                if retry == 3:
+                    raise
+                time.sleep(0.03)
 
 
 @router.get("")
 def status():
     try:
-        job = json.loads((sync.DATA / "update.json").read_text("utf8"))
+        job = read_job()
     except FileNotFoundError:
         return {"running": False, "stage": "尚未同步"}
     if job["running"] and (lock := acquire()):
-        lock.close()
-        job.update(
-            running=False, paused=True, stage="同步已中斷，按同步可接續", warning=True
-        )
+        # Short local scans can finish between reading the journal and acquiring the lock.
+        with lock:
+            job = read_job()
+            if job["running"]:
+                job.update(
+                    running=False,
+                    paused=True,
+                    stage="同步已中斷，按同步可接續",
+                    warning=True,
+                )
     return job
 
 
@@ -197,20 +222,18 @@ def run(job, lock, provider, model, snapshot=None, family_request=None):
         warning = True
         message = "同步中斷，請再試一次"
         try:
-            if family_request:
+            config = local_catalog.options()
+            mode = config["mode"]
+            job.update(mode=mode, downloads=config["downloads"])
+            if mode == "local":
+                save(job, "正在掃描本機 Steam 遊戲庫")
+                rows = snapshot if snapshot is not None else local_catalog.read()
+                fresh = local_catalog.merge(rows, job)
+                stats = {"family_date": None, "unique": 0}
+            elif family_request:
                 sid, key = library.config(file_only=True)
                 library.validate(sid, key)
-                if family_request.online:
-                    save(
-                        job,
-                        "請在 Steam 親友視窗登入，讀取期間請勿捲動",
-                        familyPending=True,
-                    )
-                    incoming = family.read_online(
-                        sid, lambda message: save(job, message)
-                    )
-                else:
-                    incoming = family.validate(family_request.data, sid)
+                incoming = family.validate(family_request.data, sid)
                 sync.checkpoint()
                 save(job, "正在比對個人與親友遊戲庫")
                 stats, fresh = discover(incoming=incoming)
@@ -218,6 +241,14 @@ def run(job, lock, provider, model, snapshot=None, family_request=None):
                 stats, fresh = (
                     discover(snapshot) if snapshot is not None else discover()
                 )
+            if mode == "api":
+                save(job, "正在比對本機快取與個人遊戲庫")
+                try:
+                    rows = local_catalog.read()
+                except library.Problem:
+                    job["scanWarning"] = "無法讀取本機快取，僅更新 API 清單與親友快照。"
+                else:
+                    fresh.extend(local_catalog.merge(rows, job))
             job.update(
                 added=len(fresh),
                 names=[r["name"] for r in fresh[:20]],
@@ -228,11 +259,14 @@ def run(job, lock, provider, model, snapshot=None, family_request=None):
                 overlap=stats.get("overlap", 0),
                 withdrawn=stats.get("withdrawn", 0),
                 familyUpdated=bool(family_request),
-                familyPending=False,
             )
+            if not config["downloads"]:
+                warning = False
+                message = "本機掃描完成"
+                return
             with closing(sync.connect()) as db:
                 ids = pending(db, "metadata")
-                job["resumed"] = len(ids) + len(pending(db, "ai")) - len(fresh)
+                job["resumed"] = max(0, len(ids) + len(pending(db, "ai")) - len(fresh))
                 ordered = sorted(ids)
                 started = time.monotonic()
                 save(
@@ -310,16 +344,16 @@ class Choice(ai_api.Provider):
 
 
 class FamilyChoice(Choice):
-    online: bool = False
-    data: dict | None = None
+    data: dict
 
 
 @router.get("/family")
 def family_status():
+    if local_catalog.options()["mode"] == "local":
+        return dict(local=True, configured=False, date=None, count=0)
     sid, key = library.config(file_only=True)
     current = family.current(sid) if sid else None
     return dict(
-        desktop=family.desktop,
         configured=bool(sid and key),
         date=current.get("date") if current else None,
         count=current.get("included", 0) if current else 0,
@@ -328,14 +362,12 @@ def family_status():
 
 @router.post("/family")
 def family_start(choice: FamilyChoice):
+    if local_catalog.options()["mode"] == "local":
+        raise HTTPException(400, "匯入親友快照需要先切換至 API 模式。")
     try:
         sid, key = library.config(file_only=True)
         library.validate(sid, key)
-        if choice.online:
-            if not family.desktop:
-                raise library.Problem("線上更新需使用 Windows 桌面版。")
-        else:
-            choice.data = family.validate(choice.data, sid)
+        choice.data = family.validate(choice.data, sid)
     except library.Problem as exc:
         raise HTTPException(400, str(exc)) from None
     return launch(choice, family_request=choice)
@@ -370,7 +402,7 @@ def launch(choice, snapshot=None, family_request=None):
     }
     try:
         (sync.DATA / "pause.sync").unlink(missing_ok=True)
-        save(job, "正在比對 Steam 遊戲庫")
+        save(job, "正在比對 Steam 遊戲庫", mode=local_catalog.options()["mode"])
         first = job.copy()
         threading.Thread(
             target=run,
